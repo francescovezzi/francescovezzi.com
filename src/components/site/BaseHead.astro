@@ -1,0 +1,147 @@
+---
+// Everything in <head> (docs/spec.md §7, §8). The theme script comes first, right after charset
+// and viewport, so the theme is set before first paint.
+import lora400 from "@fontsource/lora/files/lora-latin-400-normal.woff2?url";
+import lora500 from "@fontsource/lora/files/lora-latin-500-normal.woff2?url";
+import nunito800 from "@fontsource/nunito/files/nunito-latin-800-normal.woff2?url";
+import googleSans400 from "@fontsource/google-sans/files/google-sans-latin-400-normal.woff2?url";
+import themeScript from "@/scripts/theme.js?url";
+import type { OgImage } from "@/lib/og/image";
+import { absoluteUrl, jsonLd, socialTitle } from "@/lib/seo";
+import { ROUTES, SITE, SOCIAL_IMAGE } from "@/site";
+
+interface Common {
+  /** The full title, e.g. "About · Francesco Vezzi" */
+  title: string;
+  /**
+   * The page sets its first line in Lora 400, which only Home and Writing do (their intro is
+   * the largest text of the first screen): preload it. The page imports the face itself. Those two
+   * pages set no text upright in Lora 500, so they don't preload that one.
+   */
+  introFont?: boolean | undefined;
+  /**
+   * The page has the site's header, whose wordmark is set in Nunito 800: preload it. BaseLayout
+   * sets it, true on every page but a scene (the 404).
+   */
+  header?: boolean | undefined;
+}
+
+interface Indexed extends Common {
+  noindex?: false | undefined;
+  /** Meta and social description: an indexed page can't leave it out (the 404 has none) */
+  description: string;
+  /** Open Graph type, and the page's 1200×630 card (src/lib/og) */
+  openGraph: {
+    type: "website" | "profile" | "article";
+    image: OgImage;
+    /** Articles only: the publication day, as isoDateTime writes it (2026-06-04T00:00:00+00:00) */
+    publishedTime?: string | undefined;
+    /** Articles only: the day of the last change, or of publication when there is none: the same format */
+    modifiedTime?: string | undefined;
+    /** Articles only: the names of the article's tags */
+    tags?: readonly string[] | undefined;
+  };
+  /** schema.org data, rendered as JSON-LD */
+  structuredData?: Record<string, unknown> | undefined;
+}
+
+interface NotIndexed extends Common {
+  /** Keeps the page out of search results: no canonical, social tags or JSON-LD (the 404 page) */
+  noindex: true;
+}
+
+export type Props = Indexed | NotIndexed;
+
+const props = Astro.props;
+const url = absoluteUrl(Astro.url.pathname);
+const social = props.noindex ? undefined : props.openGraph;
+const description = props.noindex ? undefined : props.description;
+const structuredData = props.noindex ? undefined : props.structuredData;
+// The production smoke test waits until this shows the deployed commit (production.yaml)
+const build = process.env.WORKERS_CI_COMMIT_SHA ?? "local";
+// An indexable page lets search engines show a large image with its result (Google Discover);
+// the 404 page asks to be left out instead
+const robots = props.noindex ? "noindex" : "max-image-preview:large";
+---
+
+<meta charset="utf-8" />
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1, viewport-fit=cover"
+/>
+<script is:inline src={themeScript}></script>
+<title>{props.title}</title>
+{description && <meta name="description" content={description} />}
+<meta name="google" content="notranslate" />
+<meta name="darkreader-lock" />
+<meta name="build" content={build} />
+<meta name="robots" content={robots} />
+{social && (
+  <>
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content={social.type} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={socialTitle(props.title)} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:image" content={social.image.url} />
+    <meta property="og:image:width" content={String(SOCIAL_IMAGE.width)} />
+    <meta property="og:image:height" content={String(SOCIAL_IMAGE.height)} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:alt" content={social.image.alt} />
+    {social.publishedTime && (
+      <meta property="article:published_time" content={social.publishedTime} />
+    )}
+    {social.modifiedTime && (
+      <meta property="article:modified_time" content={social.modifiedTime} />
+    )}
+    {social.tags?.map((tag) => (
+      <meta property="article:tag" content={tag} />
+    ))}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content={social.image.alt} />
+  </>
+)}
+{/* The icons are drawn from the TV mark by the build (src/lib/mark/icons.ts): one SVG for any size, and PNGs for what can't read it */}
+<link rel="icon" href="/favicon.svg" sizes="any" type="image/svg+xml" />
+{/* Google Search draws the favicon beside a result from a file whose side is a multiple of 48px */}
+<link rel="icon" href="/assets/favicon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="/assets/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={SITE.name}
+  href={ROUTES.feed}
+/>
+{props.introFont ? (
+  <link rel="preload" href={lora400} as="font" type="font/woff2" crossorigin />
+) : (
+  <link rel="preload" href={lora500} as="font" type="font/woff2" crossorigin />
+)}
+{props.header && (
+  <link
+    rel="preload"
+    href={nunito800}
+    as="font"
+    type="font/woff2"
+    crossorigin
+  />
+)}
+<link
+  rel="preload"
+  href={googleSans400}
+  as="font"
+  type="font/woff2"
+  crossorigin
+/>
+{structuredData && (
+  <script
+    is:inline
+    type="application/ld+json"
+    set:html={jsonLd(structuredData)}
+  />
+)}

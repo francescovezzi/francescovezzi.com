@@ -1,0 +1,82 @@
+{
+  "name": "francescovezzi.com",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/francescovezzi/francescovezzi.com.git"
+  },
+  "type": "module",
+  "version": "0.0.1",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "onFail": "error"
+    }
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/build.ts",
+    "build:golden": "SITE_BUILD_DATE=2026-06-30 SITE_CONTENT_DIR=./tests/golden/site/content/writing astro build --outDir dist-golden && astro sync",
+    "preview": "wrangler dev --ip 0.0.0.0 --port 4323",
+    "astro": "astro",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:js": "eslint . --max-warnings=0",
+    "lint:css": "stylelint \"src/**/*.{css,astro}\" --max-warnings=0",
+    "lint": "pnpm lint:js && pnpm lint:css",
+    "typecheck": "astro check --minimumFailingSeverity warning",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
+    "test:e2e": "pnpm build && playwright test",
+    "test:golden": "pnpm build:golden && playwright test -c playwright.golden.config.ts",
+    "test:golden:update": "pnpm test:golden --update-snapshots",
+    "test:stress": "pnpm build && taskset -c 0,1 playwright test --retries=0 --repeat-each=5 --shuffle --trace=retain-on-failure --output=test-results/stress",
+    "test:stress:golden": "pnpm build:golden && taskset -c 0,1 playwright test -c playwright.golden.config.ts --retries=0 --repeat-each=5 --shuffle --trace=retain-on-failure --output=test-results/stress-golden",
+    "test:prod": "playwright test -c playwright.prod.config.ts --project=live",
+    "test:published": "playwright test -c playwright.prod.config.ts --project=published",
+    "secrets": "gitleaks git --no-banner --redact --log-opts=HEAD",
+    "links": "lychee --offline --index-files index.html --root-dir \"$PWD/dist\" dist",
+    "links:external": "lychee --root-dir \"$PWD/dist\" --scheme https --scheme http dist README.md",
+    "verify": "pnpm check && pnpm secrets && pnpm test:unit && pnpm test:e2e && pnpm test:golden && pnpm links"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.7",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.4",
+    "@fontsource/google-sans": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/lora": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
+    "astro": "^7.4.8",
+    "satori": "0.63.2",
+    "satteri": "0.11.7",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.0",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-astro": "^3.2.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "globals": "^17.14.0",
+    "postcss-html": "^2.0.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.2",
+    "stylelint": "^17.16.0",
+    "stylelint-config-html": "^2.0.0",
+    "stylelint-config-standard": "^40.0.0",
+    "stylelint-declaration-strict-value": "^1.12.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.2",
+    "wrangler": "^4.159.0"
+  }
+}

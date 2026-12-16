@@ -1,0 +1,168 @@
+---
+// The sections of a post as a list to jump by (docs/spec.md §6), from one list of sections in two
+// forms: "Contents", a collapsed disclosure under the post's meta below 1024px, and the sticky
+// column "On this page" from 1024px (PostColumn's `side` slot). The page renders both; CSS shows
+// one. src/scripts/toc.ts marks the section being read and glides to a section on a click.
+import type { HTMLAttributes } from "astro/types";
+import ChevronIcon from "@/assets/icons/chevron-down.svg";
+import type { TocEntry } from "@/lib/posts";
+import { PAGE_IDS } from "@/site";
+import TocList from "./TocList.astro";
+
+type Props = HTMLAttributes<"nav"> & {
+  entries: readonly TocEntry[];
+  /** `disclosure` under the post's meta, `column` for the sticky side track */
+  variant: "disclosure" | "column";
+};
+
+const { entries, variant, class: className, ...rest } = Astro.props;
+---
+
+{variant === "disclosure" ? (
+  <nav
+    class:list={["toc", "disclosure", className]}
+    aria-label="Contents"
+    {...rest}
+  >
+    <details class="details">
+      <summary class="summary">
+        Contents
+        <ChevronIcon
+          class="chevron"
+          width="14"
+          height="14"
+          aria-hidden="true"
+        />
+      </summary>
+      <TocList entries={entries} boxed />
+    </details>
+  </nav>
+) : (
+  <nav
+    class:list={["toc", "column", className]}
+    aria-labelledby={PAGE_IDS.tocLabel}
+    {...rest}
+  >
+    <p class="label" id={PAGE_IDS.tocLabel}>
+      On this page
+    </p>
+    <TocList entries={entries} />
+  </nav>
+)}
+
+<script>
+  import "@/scripts/toc";
+</script>
+
+<style>
+  .label {
+    margin: 0 0 var(--s-3);
+    font-size: var(--t-4);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  /*
+   * The disclosure eases open where the browser can animate to height: auto, and just opens
+   * elsewhere. Its summary is a line of text; the open list sits in a --bg-alt panel (TocList), like
+   * a note.
+   */
+  .details {
+    interpolate-size: allow-keywords;
+  }
+
+  .details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size var(--dur-open) var(--ease-out),
+      content-visibility var(--dur-open) allow-discrete;
+  }
+
+  .details[open]::details-content {
+    block-size: auto;
+  }
+
+  .summary {
+    display: inline-flex;
+    gap: var(--s-1);
+    align-items: center;
+    min-height: var(--hit);
+    padding: 0;
+    font-size: var(--t-4);
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--muted);
+    cursor: pointer;
+    list-style: none;
+    transition:
+      color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  .summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The ring hugs the text */
+  .summary:focus-visible {
+    border-radius: var(--r-sm);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .summary:hover {
+      color: var(--text);
+    }
+  }
+
+  .summary:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  .chevron {
+    flex: none;
+    color: currentcolor;
+    transition: transform var(--dur-open) var(--ease-out);
+  }
+
+  .details[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  /* From 1024px the sticky column in the side track takes over */
+  @media (width >= 1024px) {
+    .disclosure {
+      display: none;
+    }
+  }
+
+  /*
+   * The column, in the post frame's side track (PostColumn, a screen layout): sticky at the anchor
+   * line, scrolling within itself if it is taller. The padding, undone by the negative margin,
+   * leaves room inside the scroll clip for the focus ring (TocList draws it there); the width and
+   * max-width grow by the padding, so the text keeps the track's edges and the --toc-max measure.
+   */
+  @media screen and (width >= 1024px) {
+    .column {
+      position: sticky;
+      top: var(--anchor-top);
+      width: calc(100% + 2 * var(--s-1));
+      max-width: calc(var(--toc-max) + 2 * var(--s-1));
+      max-height: calc(100dvh - var(--anchor-top) - var(--s-8));
+      padding: var(--s-1);
+      margin: calc(-1 * var(--s-1));
+      overflow: hidden auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+  }
+
+  /* On paper a table of contents is no use: nothing there to click */
+  @media print {
+    .toc {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+// The page shell every page uses (docs/spec.md §5): head, skip link, header, main, footer (a scene,
+// the 404, has no header and no footer).
+import "@/styles/global.css";
+import BaseHead, {
+  type Props as HeadProps,
+} from "@/components/site/BaseHead.astro";
+import SiteFooter from "@/components/site/SiteFooter.astro";
+import SiteHeader, { type NavKey } from "@/components/site/SiteHeader.astro";
+import { PAGE_IDS, SITE } from "@/site";
+
+type Props = HeadProps & {
+  /** The navigation item of this page; none on the 404 page */
+  active?: NavKey | undefined;
+  /**
+   * A scene: the page swaps every colour for the night palette, in both appearances (tokens.css),
+   * and the browser's own chrome follows (theme.js). A scene is a page of its own, with neither the
+   * site's header nor its footer. Only the 404 is one.
+   */
+  scene?: "night" | undefined;
+};
+
+const { active, scene, ...head } = Astro.props;
+const chrome = scene === undefined;
+---
+
+<!doctype html>
+<html lang={SITE.lang} translate="no" data-scene={scene}>
+  <head>
+    <BaseHead {...head} header={chrome} />
+  </head>
+  <body>
+    <a class="skip-link" href={`#${PAGE_IDS.main}`}>
+      Skip to content
+    </a>
+    {chrome && <SiteHeader {active} />}
+    <main id={PAGE_IDS.main} tabindex="-1">
+      <slot />
+    </main>
+    {chrome && <SiteFooter />}
+  </body>
+</html>
+
+<style>
+  /* Hidden above the viewport until focused: the first Tab stop on every page */
+  .skip-link {
+    position: fixed;
+    top: var(--s-3);
+    left: var(--s-3);
+    z-index: 200;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    padding: 0 var(--s-5);
+    font-family: var(--font-ui);
+    font-size: var(--t-4);
+    font-weight: 500;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow);
+    transform: translateY(calc(-100% - var(--s-5)));
+    transition: transform 0.18s ease;
+  }
+
+  /* Its ring is the global one */
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
+  /* The skip link's target takes focus without a ring around the whole page */
+  main:focus {
+    outline: none;
+  }
+
+  @media print {
+    .skip-link {
+      display: none;
+    }
+  }
+</style>

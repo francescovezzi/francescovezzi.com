@@ -1,0 +1,42 @@
+---
+import PostList from "@/components/posts/PostList.astro";
+import IntroTitle from "@/components/ui/IntroTitle.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPosts } from "@/lib/collection";
+import { OG_PAGES } from "@/lib/og/card";
+import { ogImage } from "@/lib/og/image";
+import { documentTitle } from "@/lib/seo";
+import { SITE } from "@/site";
+
+const posts = await getPosts();
+---
+
+<BaseLayout
+  title={documentTitle("Writing")}
+  description={`${SITE.tagline} — by ${SITE.name}.`}
+  active="writing"
+  introFont
+  openGraph={{ type: "website", image: ogImage(OG_PAGES.writing) }}
+>
+  <!--
+    No page title: one sentence, in Home's intro style, at Home's --page-top, so the first line sits
+    at the same height on both pages. It is the h1 and it heads the list, so the two are one block.
+  -->
+  <div class="fv-frame page">
+    <IntroTitle>
+      On reinforcement learning, physical AI, and anything else I’m curious
+      about.
+    </IntroTitle>
+    <PostList posts={posts} headingLevel={2} variant="index" class="posts" />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: var(--page-top) var(--page-bottom);
+  }
+
+  .posts {
+    margin-top: var(--list-top);
+  }
+</style>

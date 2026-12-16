@@ -1,0 +1,391 @@
+/*
+ * A post's body: the HTML the Markdown pipeline emits (docs/spec.md §4, src/lib/markdown/), inside
+ * <div class="fv-prose">. Imported by the post page only. Plain elements are scoped with
+ * `.fv-prose >`; the blocks the plugins build carry their own class. The copy states, .fv-btn and
+ * .fv-link live in global.css, which code blocks, heading links and links share with components.
+ */
+
+/* Repeated from global.css, so the order holds whichever stylesheet the page links first */
+@layer tokens, reset, base, patterns, prose, utilities;
+
+@layer prose {
+  /*
+   * A long address or word has no place to break: anywhere in the body it wraps, not widens the
+   * page. Every block inherits the reading face; the interface inside it (the note's label, the
+   * code bar) sets its own.
+   */
+  .fv-prose {
+    font-family: var(--font-read);
+    overflow-wrap: anywhere;
+  }
+
+  /* Running text: paragraphs, list items and the paragraph of a note */
+  .fv-prose > p,
+  .fv-prose > ul > li,
+  .fv-note > p {
+    font-size: var(--t-read);
+    line-height: var(--lh-read);
+    color: var(--prose);
+  }
+
+  /*
+   * Paragraphs and list items are capped at --measure-text, in em: the type keeps growing after the
+   * column stops at 640px, so the column alone held 77 characters a line at 768px and 70 at 1280px.
+   */
+  .fv-prose > p,
+  .fv-prose > ul > li {
+    max-width: var(--measure-text);
+  }
+
+  .fv-prose > p {
+    margin: 0 0 var(--s-6);
+    text-wrap: pretty;
+  }
+
+  /*
+   * Bold in running text is --strong, a step above the softened --prose around it, so weight is not
+   * its only cue (the clay is the links', never emphasis). Not in a heading or the pull quote, whose
+   * line sets its own colour: --strong would make a bold word in an h2 dimmer than its line. Nor the
+   * note's label, which keeps its clay, nor bold inside a link, which keeps the link's colour.
+   */
+  .fv-prose
+    strong:not(
+      .fv-note-label,
+      .fv-link strong,
+      .fv-anchor-h strong,
+      .fv-pullquote strong
+    ) {
+    color: var(--strong);
+  }
+
+  /*
+   * The body sets no margin on its own outer edge, so whatever block opens or closes a post, the
+   * page's --block is the whole gap (the last paragraph's --s-6 used to add to it).
+   */
+  .fv-prose > :first-child {
+    margin-top: 0;
+  }
+
+  .fv-prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  /*
+   * Section headings (## and ###). The wrapper sets type and spacing. The heading is inline,
+   * so its link icon (outside the heading, which keeps "Copy link…" out of its accessible
+   * name) follows the last word: a no-break space inside the nowrap glue keeps the two on
+   * one line. Pointer devices show the icon on heading hover or focus; touch devices always
+   * show it, in --faint. The scroll margin keeps a jumped-to heading clear of the top edge.
+   */
+  .fv-anchor-h {
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .fv-anchor-h > :is(h2, h3) {
+    display: inline;
+    font: inherit;
+    scroll-margin-top: var(--anchor-top);
+  }
+
+  /*
+   * Both headings are Lora 600, so the pair stays level: the `###` can't outrank the `##` and, in
+   * another face, can't be taken for bold (docs/decisions.md). 600 is PostBody's own face; the
+   * page's title stays 500.
+   */
+  .fv-h2,
+  .fv-h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  /* A section heading (`##`) */
+  .fv-h2 {
+    margin: var(--s-9) 0 var(--s-4);
+    font-size: var(--d-3);
+    line-height: 1.15;
+  }
+
+  /* A sub-section heading (`###`): a step smaller */
+  .fv-h3 {
+    margin: var(--s-8) 0 var(--s-3);
+    font-size: var(--d-h3);
+    line-height: 1.25;
+  }
+
+  /* Straight under a `##`: the pair is one block, with the gap the h2 has to its text */
+  .fv-h2 + .fv-h3 {
+    margin-top: var(--s-4);
+  }
+
+  /*
+   * A code block, note or pull quote straight under a heading takes the heading's gap. Its own top
+   * margin (32 to 40px) would win the collapse over the heading's 12 to 16px and put the heading
+   * twice as far from its block as from a paragraph.
+   */
+  .fv-prose > :is(.fv-h2, .fv-h3) + :is(.fv-code, .fv-note, .fv-pullquote) {
+    margin-top: 0;
+  }
+
+  .fv-anchor-glue {
+    white-space: nowrap;
+  }
+
+  .fv-anchor {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    color: var(--faint);
+    border-radius: var(--r-sm);
+    transition:
+      opacity var(--dur-fast) ease,
+      color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+
+  .fv-h2 .fv-anchor {
+    width: 28px;
+    height: 28px;
+  }
+
+  .fv-h3 .fv-anchor {
+    width: 24px;
+    height: 24px;
+  }
+
+  @media (hover: hover) {
+    .fv-anchor {
+      opacity: 0;
+    }
+
+    .fv-anchor:hover {
+      color: var(--text);
+      background: var(--chip);
+    }
+
+    .fv-anchor:focus-visible,
+    .fv-anchor[data-copied="true"],
+    .fv-anchor-h:hover .fv-anchor {
+      opacity: 1;
+    }
+  }
+
+  .fv-anchor:active {
+    color: var(--text);
+    background: var(--chip);
+  }
+
+  .fv-anchor[data-copied="true"] {
+    color: var(--accent-ink);
+  }
+
+  /* :::pullquote, the author's own line: a <p>, not a <blockquote>. Italic, so it reads as a quote and not as a larger paragraph */
+  .fv-prose > .fv-pullquote {
+    padding: 0 0 0 var(--s-6);
+    margin: var(--s-8) 0;
+    font-family: var(--font-display);
+    font-size: var(--d-4);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-wrap: balance;
+    border-left: 2px solid var(--border);
+  }
+
+  /* Lists: a custom bullet. list-style: none makes Safari drop list semantics, so the pipeline adds role="list" */
+  .fv-prose > ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: 0;
+    margin: 0 0 var(--s-6);
+    list-style: none;
+  }
+
+  .fv-prose > ul > li {
+    position: relative;
+    padding-left: var(--s-6);
+    text-wrap: pretty;
+  }
+
+  /* The empty alternative text keeps the bullet out of the accessibility tree */
+  .fv-prose > ul > li::before {
+    content: "•" / "";
+    position: absolute;
+    top: 0;
+    left: var(--s-2);
+    color: var(--faint);
+  }
+
+  /* Code blocks: a filename bar with Copy, monochrome (no syntax highlighting) */
+  .fv-code {
+    margin: var(--s-7) 0;
+    overflow: hidden;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+  }
+
+  .fv-code-bar {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--hit);
+    padding: 0 var(--s-1) 0 var(--s-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .fv-code-title {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--t-5);
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* margin-left: auto keeps the button on the right when the block has no title */
+  .fv-code-copy {
+    gap: var(--s-2);
+    height: 36px;
+    padding: 0 var(--s-3);
+    margin-left: auto;
+    font-family: inherit;
+    font-size: var(--t-5);
+    font-weight: 500;
+    border-radius: var(--r-sm);
+  }
+
+  /* Inside the button: the block's overflow would clip a ring drawn outside it */
+  .fv-code-copy:focus-visible {
+    outline-offset: var(--ring-inset);
+  }
+
+  /*
+   * The code. A soft shade on a side that has more code to scroll to: the two `local`
+   * covers ride with the content and hide the shade at whichever end is fully in view.
+   */
+  .fv-code-scroll {
+    padding: var(--s-5);
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: var(--t-4);
+    line-height: 1.65;
+    color: var(--text);
+    tab-size: 4;
+    background-color: var(--bg-alt);
+    background-image:
+      linear-gradient(to right, var(--bg-alt) 30%, transparent),
+      linear-gradient(to left, var(--bg-alt) 30%, transparent),
+      linear-gradient(to right, var(--edge-shadow), transparent),
+      linear-gradient(to left, var(--edge-shadow), transparent);
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+    background-position: left, right, left, right;
+    background-size:
+      40px 100%,
+      40px 100%,
+      16px 100%,
+      16px 100%;
+  }
+
+  /*
+   * The code region takes focus so the keyboard can scroll it. Its ring goes around the whole
+   * block, as a post row's does: on the region itself, the block's overflow would clip it.
+   */
+  .fv-code-scroll:focus-visible {
+    outline: none;
+  }
+
+  .fv-code:has(> .fv-code-scroll:focus-visible) {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  /* The browser's own code { font-family: monospace } would beat the inherited JetBrains Mono */
+  .fv-code-scroll > code {
+    font: inherit;
+  }
+
+  /*
+   * :::note, a tinted <div> labelled "Note": not an <aside>, so no extra landmark. The border is
+   * transparent: invisible normally, drawn in forced-colours mode, which drops the tint.
+   */
+  .fv-note {
+    padding: var(--s-5) var(--s-6);
+    margin: var(--s-7) 0;
+    background: var(--bg-alt);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+  }
+
+  .fv-note-label {
+    display: block;
+    margin-bottom: var(--s-1);
+    font-family: var(--font-ui);
+    font-size: var(--t-4);
+    font-weight: 600;
+    color: var(--accent-ink);
+  }
+
+  .fv-note > p {
+    margin: 0;
+  }
+
+  /* Inline code, in running text only: a block's code is styled with its block */
+  .fv-prose :not(pre) > code {
+    padding: 0.125em 0.375em;
+    font-family: var(--font-mono);
+    font-size: var(--code-inline);
+    background: var(--bg-alt);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--r-xs);
+  }
+
+  /*
+   * On paper (the palette is tokens.css's): no controls, a code block that wraps instead of
+   * scrolling, the address after an external link, and no break inside a block or right after a
+   * heading.
+   */
+  @media print {
+    .fv-anchor,
+    .fv-code-copy {
+      display: none;
+    }
+
+    .fv-code-scroll {
+      overflow: visible;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      background: none;
+    }
+
+    .fv-note {
+      border-color: var(--border);
+    }
+
+    .fv-h2,
+    .fv-h3 {
+      break-after: avoid;
+    }
+
+    .fv-code,
+    .fv-note,
+    .fv-pullquote,
+    .fv-prose li {
+      break-inside: avoid;
+    }
+
+    .fv-prose > p {
+      orphans: 3;
+      widows: 3;
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Serves the fixture build (dist-golden/, from `pnpm build:golden`) for the golden tests,
+  // the way wrangler.jsonc serves dist/: same headers, same 404 page.
+  "name": "francescovezzi-com-golden",
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": "../../dist-golden",
+    "not_found_handling": "404-page",
+  },
+}

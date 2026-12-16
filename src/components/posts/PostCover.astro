@@ -1,0 +1,70 @@
+---
+// A post's cover and its caption (docs/spec.md §5, §8). It is the page's largest image, so it loads
+// eagerly. The page sets the space above it.
+import { Picture } from "astro:assets";
+import type { HTMLAttributes } from "astro/types";
+import type { Post } from "@/lib/posts";
+import { COVER_WIDTHS } from "@/site";
+
+type Props = HTMLAttributes<"figure"> & {
+  cover: NonNullable<Post["data"]["cover"]>;
+};
+
+const { cover, class: className, ...rest } = Astro.props;
+---
+
+<figure class:list={["fv-frame", "figure", className]} {...rest}>
+  <div class="frame">
+    <Picture
+      src={cover.src}
+      alt={cover.alt}
+      formats={["avif", "webp"]}
+      widths={[...COVER_WIDTHS]}
+      sizes="(min-width: 1080px) 1000px, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+  {cover.caption && <figcaption class="caption">{cover.caption}</figcaption>}
+</figure>
+
+<style>
+  .figure {
+    margin-block: 0;
+  }
+
+  /* Taller crop on phones, where 21:9 is a sliver */
+  .frame {
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    aspect-ratio: 16 / 9;
+  }
+
+  .frame :global(picture) {
+    display: block;
+    height: 100%;
+  }
+
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--bg-alt);
+  }
+
+  .caption {
+    max-width: var(--measure-text);
+    margin: var(--s-3) 0 0;
+    font-size: var(--t-4);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  @media (width >= 821px) {
+    .frame {
+      aspect-ratio: 21 / 9;
+    }
+  }
+</style>

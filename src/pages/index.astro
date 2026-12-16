@@ -1,0 +1,84 @@
+---
+import PostList from "@/components/posts/PostList.astro";
+import IntroTitle from "@/components/ui/IntroTitle.astro";
+import ListHeader from "@/components/ui/ListHeader.astro";
+import PillLink from "@/components/ui/PillLink.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPosts } from "@/lib/collection";
+import { OG_PAGES } from "@/lib/og/card";
+import { ogImage } from "@/lib/og/image";
+import { portraitUrl } from "@/lib/images";
+import { personSchema, websiteSchema } from "@/lib/seo";
+import { ROUTES, SITE } from "@/site";
+
+// The three newest posts (docs/spec.md §5): getPosts() is newest first
+const posts = (await getPosts()).slice(0, 3);
+// The site and its author, as one graph: the WebSite is where search engines read the site name
+const structuredData = {
+  "@graph": [websiteSchema(), personSchema(await portraitUrl())],
+};
+---
+
+<BaseLayout
+  title={`${SITE.name} · ${SITE.jobTitle}`}
+  description={`${SITE.name} is an ML and physical AI engineer focused on reinforcement learning — building learning systems and writing about it.`}
+  active="home"
+  introFont
+  openGraph={{ type: "website", image: ogImage(OG_PAGES.home) }}
+  structuredData={structuredData}
+>
+  <!--
+    No hero: the intro is the h1, with a greeting above it. The h1 opens with the name, so the
+    page's main heading says who this is; the "Writing" list below says what the site is.
+  -->
+  <section class="fv-frame intro">
+    <p class="greeting">Hello, world!</p>
+    <IntroTitle>
+      I’m Francesco. I love automating things, from software to robots, and
+      training agents.
+    </IntroTitle>
+  </section>
+  {posts.length > 0 && (
+    <section class="fv-frame writing" aria-labelledby="writing-heading">
+      <ListHeader id="writing-heading">Writing</ListHeader>
+      <PostList posts={posts} headingLevel={3} variant="full" class="posts" />
+      <PillLink href={ROUTES.writing} class="all">
+        All writing
+      </PillLink>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .intro {
+    padding-block: var(--page-top) 0;
+  }
+
+  /* With no post to list, nothing follows the intro: it keeps the end of the page itself */
+  .intro:last-child {
+    padding-bottom: var(--page-bottom);
+  }
+
+  /* The italic carries the voice, so clay stays the colour of the section labels */
+  .greeting {
+    margin: 0 0 var(--s-3);
+    font-family: var(--font-display);
+    font-size: var(--d-5);
+    font-style: italic;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--muted);
+  }
+
+  .writing {
+    padding-block: var(--list-top) var(--page-bottom);
+  }
+
+  .posts {
+    margin-top: var(--s-6);
+  }
+
+  .all {
+    margin-top: var(--s-9);
+  }
+</style>

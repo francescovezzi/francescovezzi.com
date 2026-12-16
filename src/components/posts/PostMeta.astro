@@ -1,0 +1,61 @@
+---
+// A post's byline date (docs/spec.md §5). One date is alone; a post that was updated shows both,
+// each labelled, with no separator, so a wrap on a narrow screen leaves two clean lines. The page
+// sets the margin above it.
+import type { HTMLAttributes } from "astro/types";
+import PostDate from "@/components/posts/PostDate.astro";
+import type { Post } from "@/lib/posts";
+
+type Props = HTMLAttributes<"div"> & {
+  post: Pick<Post, "data">;
+  /** From 1024px the dates sit in the middle: a post with no side track (PostColumn) */
+  centered?: boolean;
+};
+
+const { post, centered = false, class: className, ...rest } = Astro.props;
+const { date, updated } = post.data;
+
+/** The dates to label, or none: a single date is shown bare. The no-break space keeps a label with its date. */
+const labelled =
+  updated !== undefined
+    ? [
+        { label: "Published\u00a0", day: date },
+        { label: "Updated\u00a0", day: updated },
+      ]
+    : [];
+---
+
+<div class:list={["meta", { centered }, className]} {...rest}>
+  {labelled.length > 0 ? (
+    labelled.map(({ label, day }) => (
+      <span>
+        {label}
+        <PostDate day={day} />
+      </span>
+    ))
+  ) : (
+    <PostDate day={date} />
+  )}
+</div>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    align-items: baseline;
+    font-size: var(--t-4);
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+  }
+
+  .meta > * {
+    white-space: nowrap;
+  }
+
+  @media screen and (width >= 1024px) {
+    .meta.centered {
+      justify-content: center;
+    }
+  }
+</style>

@@ -1,0 +1,258 @@
+---
+// Every unknown path gets this page, with status 404 (the host sends it, wrangler.jsonc). It is a
+// scene of its own (docs/spec.md §5): the link-preview cards' night sky, a TV at rest, one message
+// and one way home. No header and no footer.
+import ArrowIcon from "@/assets/icons/arrow-up-left.svg";
+import Star from "@/components/ui/Star.astro";
+import TvMark from "@/components/ui/TvMark.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { documentTitle } from "@/lib/seo";
+import { ROUTES } from "@/site";
+---
+
+<BaseLayout title={documentTitle("Page not found")} noindex scene="night">
+  <div class="scene">
+    <div class="sky" aria-hidden="true">
+      {Array.from({ length: 10 }, () => (
+        <Star />
+      ))}
+    </div>
+    <section class="fv-frame stage">
+      <div class="tv">
+        <TvMark size={150} />
+      </div>
+      <div class="message">
+        <div class="headline">
+          <div class="beam" aria-hidden="true"></div>
+          <h1 class="title">Not Found</h1>
+        </div>
+        <a class="home" href={ROUTES.home}>
+          <ArrowIcon
+            class="arrow"
+            width="0.8em"
+            height="0.8em"
+            aria-hidden="true"
+          />
+          Go back home
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /* The scene fills the screen and clips the beam; the stage fills the scene */
+  .scene {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    overflow: hidden;
+  }
+
+  /*
+   * Ten stars: [left %, top %, size px]. The sky is one layer behind the stage; a star is a dot of
+   * --star (the night scene's own, tokens.css).
+   */
+  .sky {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .sky > :nth-child(1) {
+    top: 8%;
+    left: 10%;
+    width: 4px;
+  }
+
+  .sky > :nth-child(2) {
+    top: 5%;
+    left: 30%;
+    width: 3px;
+  }
+
+  .sky > :nth-child(3) {
+    top: 34%;
+    left: 22%;
+    width: 5px;
+  }
+
+  .sky > :nth-child(4) {
+    top: 58%;
+    left: 8%;
+    width: 3px;
+  }
+
+  .sky > :nth-child(5) {
+    top: 10%;
+    left: 70%;
+    width: 3px;
+  }
+
+  .sky > :nth-child(6) {
+    top: 28%;
+    left: 84%;
+    width: 4px;
+  }
+
+  .sky > :nth-child(7) {
+    top: 62%;
+    left: 92%;
+    width: 3px;
+  }
+
+  .sky > :nth-child(8) {
+    top: 48%;
+    left: 76%;
+    width: 3px;
+  }
+
+  .sky > :nth-child(9) {
+    top: 76%;
+    left: 16%;
+    width: 4px;
+  }
+
+  .sky > :nth-child(10) {
+    top: 4%;
+    left: 60%;
+    width: 4px;
+  }
+
+  /*
+   * The stage: the TV, then the message under it. Its sizes are its own: the title (3.25 to 6rem),
+   * how far the title drops below the TV (a taller drop makes a narrower beam) and the link.
+   */
+  .stage {
+    --title: clamp(3.25rem, 9vw, 6rem);
+    --drop: clamp(112px, 20vh, 208px);
+    --link: clamp(1.625rem, 3.4vw, 2.25rem);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+    padding-block: clamp(40px, 6vh, 72px) clamp(64px, 12vh, 128px);
+  }
+
+  /*
+   * The height the scene doesn't need is split 1 : 2 above and below it, so it sits about a third
+   * of the way down, where the eye puts the middle, instead of dead centre. A short phone has none
+   * to split, so nothing overflows.
+   */
+  .stage::before,
+  .stage::after {
+    flex-grow: 1;
+    content: "";
+  }
+
+  .stage::after {
+    flex-grow: 2;
+  }
+
+  /* The link's distance from the title follows the window's height: it keeps the link on the first screen down to 320 × 568 */
+  .message {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(var(--s-8), 8svh, var(--s-10));
+    align-items: center;
+    margin-top: var(--drop);
+  }
+
+  .headline {
+    position: relative;
+  }
+
+  /*
+   * The TV's light: one element behind the title, sized in the title's em. 44px wide at the TV (the
+   * top), 0.6em past each side of the title, closed by a half-ellipse 0.3em under the baseline.
+   */
+  .beam {
+    --beam-radius: 0 0 50% 50% / 0 0 0.3em 0.3em;
+
+    position: absolute;
+    top: calc(-6px - var(--drop));
+    right: -0.6em;
+    left: -0.6em;
+    z-index: -1;
+    height: calc(6px + var(--drop) + 1.17em);
+    font-size: var(--title);
+    pointer-events: none;
+    background-image: linear-gradient(
+      to bottom,
+      var(--beam-from),
+      var(--beam-to)
+    );
+    border-radius: var(--beam-radius);
+    clip-path: polygon(
+      calc(50% - 22px) 0,
+      calc(50% + 22px) 0,
+      100% calc(100% - 0.3em),
+      100% 100%,
+      0 100%,
+      0 calc(100% - 0.3em)
+    );
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--title);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.028em;
+  }
+
+  /* The page's one control, the only thing on it to press: under a pointer it brightens in place; the global ring */
+  .home {
+    display: inline-flex;
+    gap: var(--s-3);
+    align-items: center;
+    min-height: 64px;
+    padding: 0 var(--s-5);
+    font-size: var(--link);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--accent-ink);
+    border-radius: var(--r-lg);
+    transition:
+      color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  @media (hover: hover) {
+    .home:hover {
+      color: var(--accent-ink-lit);
+    }
+  }
+
+  .home:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /* The arrow is drawn to the caps' height, and weighs what the words' stems do (its file's stroke) */
+  .arrow {
+    position: relative;
+    top: -0.04em;
+    flex: none;
+  }
+
+  /* On paper the page is its message: no sky, no TV, no link to press */
+  @media print {
+    .scene {
+      min-height: 0;
+    }
+
+    .sky,
+    .tv,
+    .beam,
+    .home {
+      display: none;
+    }
+  }
+</style>

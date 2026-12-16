@@ -1,0 +1,25 @@
+---
+// The h1 of Home and Writing: one sentence in Lora 400 at the intro size, one tone, in the list's
+// column (docs/spec.md §5). It is a lead and not a headline, and it has no page title above it:
+// the nav, the address and the `<title>` already name the page, so the line says what is in it.
+// Lora 400 is used by these two pages only, so this component is what brings it.
+import "@fontsource/lora/400.css";
+---
+
+<h1 class="intro">
+  <slot />
+</h1>
+
+<style>
+  .intro {
+    max-width: var(--measure-prose);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--d-intro);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: -0.005em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+</style>

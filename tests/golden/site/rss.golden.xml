@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Expected output of src/pages/rss.xml.ts (docs/spec.md §7) for the
+     frozen posts in tests/golden/site/content/writing, compared with the
+     fixture build's feed by tests/golden/feed.spec.ts. Edit it by hand,
+     with the post, when the feed's format or a fixture post changes on
+     purpose. Whitespace and the hash in a cover's /_astro/ file name may
+     differ. Full post in content:encoded (no site chrome, no classes,
+     absolute URLs), excerpt in description. The permalink is the
+     guid, so it never changes. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Francesco Vezzi</title>
+    <link>https://francescovezzi.com/</link>
+    <description>Field notes on reinforcement learning, robotics, and the software that holds them together.</description>
+    <language>en</language>
+    <lastBuildDate>Fri, 12 Jun 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://francescovezzi.com/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>The cost of cleverness</title>
+      <link>https://francescovezzi.com/writing/the-cost-of-cleverness/</link>
+      <guid isPermaLink="true">https://francescovezzi.com/writing/the-cost-of-cleverness/</guid>
+      <pubDate>Mon, 18 May 2026 00:00:00 GMT</pubDate>
+      <description>Why the most maintainable code I have written is also the most boring — and how to resist the constant pull toward premature abstraction.</description>
+      <content:encoded><![CDATA[<p>The most maintainable code I have written is also the most boring. It has few abstractions, no clever metaprogramming, and almost nothing a reviewer has to puzzle over. It is also the code I never get paged about.</p>
+<h2>Cleverness is a loan</h2>
+<p>Every clever abstraction is borrowed time. It saves you keystrokes today and charges interest every time someone — usually you, six months later — has to reconstruct what it does. The interest compounds fastest precisely in the systems that run unattended.</p>
+<p>The discipline is not to avoid abstraction but to delay it. Write the dumb version three times before you generalize, because by the third time you finally know what the abstraction should have been.</p>
+<p>Premature abstraction is just premature optimization wearing a nicer coat.</p>
+<p>Boring code is a feature. It is legible at 3am, it survives the author leaving, and it almost never surprises you. In a robot that has to run in the real world, no surprises is the highest praise I can give a piece of software.</p>]]></content:encoded>
+    </item>
+    <item>
+      <title>An awkward post that uses every block</title>
+      <link>https://francescovezzi.com/writing/kitchen-sink/</link>
+      <guid isPermaLink="true">https://francescovezzi.com/writing/kitchen-sink/</guid>
+      <pubDate>Sat, 14 Feb 2026 00:00:00 GMT</pubDate>
+      <description>A frozen test fixture, not a real post: every block the site designs, pushed to its edges, so a change to the prose styles shows up in a screenshot.</description>
+      <content:encoded><![CDATA[<figure><img src="https://francescovezzi.com/_astro/kitchen-sink.HASH.jpg" alt=""><figcaption>A cover caption long enough to wrap onto a second line on a phone, so its line height and its distance from the text are both on show.</figcaption></figure>
+<p>This post is a fixture. It has <em>emphasis</em>, <strong>strong text</strong>, <em><strong>both at once</strong></em> and <code>inline code</code>. It links to <a href="https://francescovezzi.com/about/">the About page</a>, to <a href="https://francescovezzi.com/writing/kitchen-sink/#perch%C3%A9-the-notes-matter">a section further down</a>, to <a href="https://example.com/docs?a=1&amp;b=2">another site</a> and to <a href="mailto:hello@example.com">an email address</a>. It also has “straight quotes”, a dash – like this – an ellipsis… and a time written as 10:30.</p>
+<p>A bare address has no place to break, so it must wrap inside the column instead of widening the page: <a href="https://example.com/kitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtoken">https://example.com/kitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtokenkitchensinkfixturelongtoken</a></p>
+<h2>Running text and lists</h2>
+<p>A list sits between paragraphs and keeps its role, even where Safari would drop it.</p>
+<ul>
+<li>A short item.</li>
+<li>An item with <code>inline code</code>, a <a href="https://francescovezzi.com/writing/">link that is long enough to wrap onto a second line</a> and plain words after it.</li>
+<li>An item that holds a long identifier: <code>an_identifier_that_is_much_too_long_to_fit_on_one_line_of_a_phone_screen_without_wrapping</code>.</li>
+</ul>
+<h3>Example</h3>
+<p>The first sub-section called Example. A sub-section has a link icon but no place in the table of contents.</p>
+<h2>The <code>gae()</code> function and its code</h2>
+<p><code>gae.py</code></p><pre><code>def gae(rewards, values, dones, gamma=0.99, lam=0.95):
+    adv = torch.zeros_like(rewards)
+    return adv</code></pre>
+<pre><code>pnpm exec playwright test --config playwright.golden.config.ts --project chromium --grep "the kitchen-sink fixture" --repeat-each 5 --workers 8 --reporter list</code></pre>
+<p><code>escapes.cpp</code></p><pre><code>template &lt;typename T&gt;
+bool both(const T&amp; a, const T&amp; b) { return a &amp;&amp; b; }
+const char* s = "It's &lt;b&gt;&amp;amp;&lt;/b&gt;";</code></pre>
+<h3>Example</h3>
+<p>The second sub-section called Example, which needs an address of its own.</p>
+<h2>Perché the notes matter</h2>
+<div><strong>Note</strong><p>Run <code>pnpm test:golden</code> after any change to the <em>prose</em> styles, and read the diff on <a href="https://francescovezzi.com/writing/">the Writing page</a> before accepting it.</p></div>
+<p>A pull quote is the author’s own line, and this one is deliberately long enough to wrap onto three lines on a phone, so its quote mark and its line height are both on show.</p>
+<h2>A heading long enough to wrap beside its link icon at every phone width</h2>
+<p>That is everything the site designs today.</p>]]></content:encoded>
+    </item>
+  </channel>
+</rss>

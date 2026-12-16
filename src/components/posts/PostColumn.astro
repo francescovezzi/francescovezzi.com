@@ -1,0 +1,84 @@
+---
+// The frame of every block on a post page (docs/spec.md §6): one reading column, on the wordmark's
+// edge as on Home, Writing and About. From 1024px the frame has a second track beside the column,
+// 64px from it, for "On this page" (the `side` slot). A post with no "On this page" has nothing for
+// that track, so it is `centered`: from 1024px the column is centred in the frame instead
+// (docs/decisions.md, "A post without "On this page" is centred"). Every block of a post gets the
+// same `centered`, so titles, text and Keep reading line up.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"div"> & {
+  /** The element of the block: a header, a section */
+  as?: "div" | "header" | "section";
+  /** No side track: from 1024px the column sits in the middle of the frame */
+  centered?: boolean;
+};
+
+const {
+  as: Tag = "div",
+  centered = false,
+  class: className,
+  ...rest
+} = Astro.props;
+const hasSide = Astro.slots.has("side");
+---
+
+<Tag class:list={["fv-frame", "column", { centered }, className]} {...rest}>
+  {hasSide && (
+    <div class="side">
+      <slot name="side" />
+    </div>
+  )}
+  <slot />
+</Tag>
+
+<style>
+  /* The column is a track of the frame, so it starts where the wordmark does at every width */
+  .column {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure-prose));
+  }
+
+  .side {
+    display: none;
+  }
+
+  /* A screen layout: on paper the column stays one, as wide as the sheet */
+  @media screen and (width >= 1024px) {
+    .column:not(.centered) {
+      grid-template-columns:
+        minmax(0, var(--measure-prose))
+        minmax(var(--toc-min), 1fr);
+      column-gap: var(--s-10);
+    }
+
+    /* Content takes the left column, whether the right one is used or not */
+    .column > :global(*) {
+      grid-column: 1;
+    }
+
+    /* The wrapper only carries the slot: its content is the grid item, and an empty one has no box */
+    .column > .side {
+      display: contents;
+    }
+
+    /* The side slot's content: at the top of the right track ("On this page" sizes and sticks itself) */
+    .side > :global(*) {
+      grid-row: 1;
+      grid-column: 2;
+      place-self: start end;
+    }
+
+    /* No side track: the one track sits in the middle of the frame, which keeps its own width */
+    .column.centered {
+      justify-content: center;
+    }
+  }
+
+  /* On paper: one column, as wide as the sheet */
+  @media print {
+    .column {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

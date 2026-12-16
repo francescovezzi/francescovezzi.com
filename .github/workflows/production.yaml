@@ -1,0 +1,57 @@
+name: Production
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "44 2 * * *" # daily 02:44 UTC
+  workflow_dispatch:
+
+# A newer push supersedes an older one: the site will only ever show the newest commit
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Smoke test francescovezzi.com
+    # A fork has no business polling someone else's live site
+    if: github.repository == 'francescovezzi/francescovezzi.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      SITE: https://francescovezzi.com
+    steps:
+      - name: Wait until this commit is live
+        if: github.event_name == 'push'
+        run: |
+          for attempt in $(seq 1 60); do
+            # Download first, then check: piping into grep -q can misfire under pipefail
+            html=$(curl -fsS --max-time 10 "$SITE/?v=$GITHUB_SHA" || true)
+            if [[ "$html" == *"name=\"build\" content=\"$GITHUB_SHA\""* ]]; then
+              echo "Live after ~$(( (attempt - 1) * 10 ))s"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error title=Deploy not live::$GITHUB_SHA was not live after 10 minutes. Check the Workers Builds log in Cloudflare."
+          exit 1
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v6 # installs the exact version from packageManager
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm test:prod

@@ -1,0 +1,34 @@
+---
+// The text of a post (docs/spec.md §4, §6): the Markdown the pipeline rendered, in the post's column,
+// with the "On this page" column beside it from 1024px. It brings what the rendered HTML needs:
+// the prose styles, the code and heading fonts, the script of the copy buttons the pipeline put in the text
+// and the status region that announces their result.
+import type { ComponentProps } from "astro/types";
+import PostColumn from "@/components/posts/PostColumn.astro";
+import Toc from "@/components/posts/Toc.astro";
+import type { TocEntry } from "@/lib/posts";
+import "@/styles/prose.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/lora/600.css";
+
+type Props = Omit<ComponentProps<typeof PostColumn>, "as" | "aria-label"> & {
+  /** The sections "On this page" lists; none, and the column is left out */
+  toc: readonly TocEntry[];
+};
+
+const { toc, ...rest } = Astro.props;
+---
+
+<PostColumn {...rest}>
+  <Fragment slot="side">
+    {toc.length > 0 && <Toc variant="column" entries={toc} />}
+  </Fragment>
+  <div class="fv-prose">
+    <slot />
+  </div>
+</PostColumn>
+<span class="fv-sr-only" role="status" data-copy-status></span>
+
+<script>
+  import "@/scripts/post-copy";
+</script>

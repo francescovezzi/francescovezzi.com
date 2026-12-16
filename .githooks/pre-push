@@ -1,0 +1,37 @@
+#!/bin/sh
+# Pushing to main deploys to production, so run the full quality gate first, then check that no
+# address the live site publishes is lost (test:published compares the live sitemap with the build
+# verify just made; it needs the live site to be up).
+# Emergency bypass: git push --no-verify
+set -e
+
+# Git checks nothing out for this hook: the checks below build and read the files on disk, not the
+# commit being pushed. So the files on disk must be that commit: a clean working tree, and every
+# ref pushed at HEAD.
+if [ -n "$(git status --porcelain --untracked-files=normal)" ]; then
+  echo "pre-push: the working tree has uncommitted or untracked changes, and the checks run on the files on disk, not on the commit being pushed. Commit or stash them, then push again." >&2
+  exit 1
+fi
+head=$(git rev-parse HEAD)
+# One line per ref: <local ref> <local sha> <remote ref> <remote sha>
+while read -r local_ref local_sha _; do
+  case "$local_sha" in
+    *[!0]*) ;;       # a ref to push
+    *) continue ;;   # all zeros: a deletion, nothing to check
+  esac
+  commit=$(git rev-parse --verify --quiet "$local_sha^{commit}" || true)
+  if [ "$commit" != "$head" ]; then
+    echo "pre-push: $local_ref is not HEAD, and the checks run on the files on disk. Check it out, then push again." >&2
+    exit 1
+  fi
+done
+
+if [ -f /.dockerenv ]; then
+  # Already inside the dev container (e.g. pushing from Claude Code)
+  pnpm verify
+  pnpm test:published
+else
+  # On the host: run it in the CI container, the same image GitHub uses. Its node_modules starts
+  # empty, so install first, as the service's own command does
+  docker compose run --rm ci bash -c "pnpm install --frozen-lockfile && pnpm verify && pnpm test:published"
+fi

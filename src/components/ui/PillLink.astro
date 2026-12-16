@@ -1,0 +1,63 @@
+---
+// A link that leads on, as a clay pill: "All writing" (docs/spec.md §5). The arrow is decoration.
+// It is the way on from a list, so it sits after the list and the page sets the space above it.
+import type { HTMLAttributes } from "astro/types";
+import ArrowIcon from "@/assets/icons/arrow-right.svg";
+
+type Props = Omit<HTMLAttributes<"a">, "href"> & {
+  href: string;
+};
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<a class:list={["pill", className]} {...rest}>
+  <slot />
+  <ArrowIcon class="arrow" width="16" height="16" aria-hidden="true" />
+</a>
+
+<style>
+  /*
+   * A pill is as wide as its text, in a grid too (a post page's column). The transparent border is
+   * drawn in forced-colours mode, which drops the fill.
+   */
+  .pill {
+    display: inline-flex;
+    justify-self: start;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: var(--hit);
+    padding: 0 var(--s-4) 0 var(--s-5);
+    font-size: var(--t-4);
+    font-weight: 700;
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+    border: 1px solid transparent;
+    border-radius: var(--r-full);
+    transition:
+      background-color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  .arrow {
+    display: block;
+    flex: none;
+  }
+
+  @media (hover: hover) {
+    .pill:hover {
+      background: var(--accent-soft-hover);
+    }
+  }
+
+  .pill:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /* A way on is of no use on paper */
+  @media print {
+    .pill {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+// The TV mark, the site's sign-off (docs/spec.md §5): a clay set with two antennas and "fv" in it,
+// for the footer and the 404. The drawing is src/lib/mark/'s: the same shapes the link-preview cards
+// and the app icons are made from, and the letters are an outline, so the mark needs no font and
+// draws the same in every browser. Decorative, so it is hidden from assistive technology and
+// takes no focus.
+//
+// It takes the size it is drawn at, and the lean it rests at (the footer's is `TV.lean`; the 404's
+// TV stands upright). It never moves.
+import type { HTMLAttributes } from "astro/types";
+import { tvGroups } from "@/lib/mark/svg";
+import { TV } from "@/lib/mark/tv";
+
+type Props = Omit<HTMLAttributes<"svg">, "width" | "height"> & {
+  /** The side of the mark, in px */
+  size: number;
+  /** How far the set leans at rest, in degrees */
+  lean?: number;
+};
+
+const { size, lean = 0, class: className, ...rest } = Astro.props;
+---
+
+<svg
+  class:list={["tv", className]}
+  viewBox={`0 0 ${TV.size} ${TV.size}`}
+  width={size}
+  height={size}
+  aria-hidden="true"
+  {...rest}
+>
+  <Fragment set:html={tvGroups({ lean })} />
+</svg>
+
+<style>
+  /* The set leans past its square, so the box must not clip it */
+  .tv {
+    display: block;
+    overflow: visible;
+    fill: var(--mark);
+  }
+
+  .tv :global(.ink) {
+    fill: var(--mark-ink);
+  }
+</style>

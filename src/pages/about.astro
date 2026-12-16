@@ -1,0 +1,191 @@
+---
+import { Picture } from "astro:assets";
+import portrait from "@/assets/portrait.jpg";
+import ExternalLink from "@/components/ui/ExternalLink.astro";
+import PageTitle from "@/components/ui/PageTitle.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { portraitUrl } from "@/lib/images";
+import { OG_PAGES } from "@/lib/og/card";
+import { ogImage } from "@/lib/og/image";
+import { documentTitle, profilePageSchema } from "@/lib/seo";
+import { SITE } from "@/site";
+
+// A short link stays on one line: a link the formatter wraps gets a space inside it (`compressHTML`
+// keeps the whitespace around its text), underlined
+const demo = "https://www.youtube.com/watch?v=g4qCr0GcAtA";
+const thesisCode = "https://github.com/francescovezzi/quadruped-springs";
+const paper = "https://arxiv.org/abs/2309.09682";
+---
+
+<BaseLayout
+  title={documentTitle("About")}
+  description={`${SITE.name} is an ML and physical AI engineer focused on reinforcement learning, now at Lab0, previously on self-driving cars at Stellantis.`}
+  active="about"
+  openGraph={{ type: "profile", image: ogImage(OG_PAGES.about) }}
+  structuredData={profilePageSchema(await portraitUrl())}
+>
+  <div class="fv-frame page">
+    <div class="about">
+      <div class="copy">
+        <PageTitle>
+          <span lang="it">Ciao!</span> I’m Francesco.
+        </PageTitle>
+
+        <div class="intro fv-read">
+          <p>
+            I’m an ML and physical AI engineer focused on reinforcement
+            learning, based between Turin and Genoa.
+          </p>
+          <p>
+            Right now I’m at{" "}
+            <ExternalLink href="https://lab0.com/">Lab0</ExternalLink>, a
+            startup building autonomous logistics, where I work on AI-based
+            behavior planning. Before that, I worked on localization and mapping
+            for self-driving cars at Stellantis (
+            <ExternalLink href={demo}>demo</ExternalLink>).
+          </p>
+          <p>
+            I studied Robotics Engineering at the University of Pisa and wrote
+            my MSc thesis at TU Delft, on reinforcement learning for quadrupedal
+            locomotion, later published at ICRA 2024 (
+            <ExternalLink href={paper}>paper</ExternalLink>,{" "}
+            <ExternalLink href={thesisCode}>code</ExternalLink>).
+          </p>
+          <p>
+            Outside work and side projects, I love being outdoors, training,
+            hanging out with friends and other normal stuff. My favorite food is
+            Parmigiano Reggiano.
+          </p>
+        </div>
+      </div>
+      <div class="portrait">
+        <Picture
+          src={portrait}
+          alt={`Portrait of ${SITE.name}`}
+          formats={["avif", "webp"]}
+          widths={[400, 800]}
+          sizes="(min-width: 1024px) 312px, 200px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /*
+   * The page is a frame (the gutters, --page-top and --page-bottom) around a grid of two cells: the
+   * copy (the title block and the intro, in the DOM first) and the portrait. The grid is on the
+   * inner element because the frame owns its horizontal space.
+   *
+   * One column (under 1024px, unless the window is short): the face first (grid-row 1), then
+   * "Ciao!" and the rest. The portrait is leading-aligned and as wide as the narrower of 30vw and
+   * 30svh, from 144 to 200px: a phone keeps 144px, a tablet grows it out of avatar size, and in a
+   * window just over 480px high the svh term keeps the title in the first screen, where 30vw alone
+   * (200px at 820px wide) would push it off. A browser without svh keeps the 144px line above it.
+   *
+   * Two columns (the post frame's reading column, with a track of its own beside it): from 1024px,
+   * where the reading column, its gap and a 200px portrait all fit (from 821px the text column fell to
+   * 468px, and body text lost a fifth of its line until about 1016px), and from 600px in a window
+   * under 480px high, which is a phone on its side. There the portrait could not stay above the
+   * title: the header, --page-top and a 144px face already fill a 360px-high window. The copy is in
+   * the reading column, on the wordmark's edge, and the portrait is in the right track with its right
+   * edge on the frame and --s-9 from the text. That is not the post frame's gap (PostColumn, --s-10):
+   * its track holds a table of contents at least 176px wide, this one a portrait at least 200px, and
+   * at 1024px the frame's 896px hold the 640px column, 48px and 208px exactly: with --s-10 the text
+   * column would give up 8px. Its top sits on the h1's cap height, about 0.2em of
+   * the title's size below its line box. It is beside the copy, not in its rows, so no intro
+   * length leaves a hole under it whatever the number of sections.
+   *
+   * Its width depends on the height. From 480px high it fills the track: 208px at 1024px, growing to
+   * 312px at 1128px, where the frame stops at 1000px wide. In a short window it keeps the clamp above, which
+   * is 144px there (30svh is under 144px), however wide the window: from about 950px wide, in a
+   * short desktop window, the track is wider than 144px, and a face that filled it would end below
+   * the first screen. A phone on its side, 932px at most, has a track exactly as wide as the face.
+   * The face sits on the track's right edge, the frame's (place-self).
+   *
+   * The two columns are a screen layout: on paper the page stays one column, as the post column
+   * does, whatever the sheet's width.
+   *
+   * The DOM order is the copy first, so the h1 comes first for assistive tech; the image takes no
+   * focus, so putting it first on a phone moves none.
+   */
+  .page {
+    padding-block: var(--page-top) var(--page-bottom);
+  }
+
+  .about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The paragraphs under the h1 are the page's content, not a deck: running text */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-6);
+    margin-top: var(--s-4);
+  }
+
+  .intro p {
+    max-width: var(--measure-text);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .portrait {
+    grid-row: 1;
+    width: 100%;
+    max-width: 144px;
+    max-width: clamp(144px, min(30vw, 30svh), 200px);
+    margin: 0 0 var(--s-8);
+  }
+
+  .portrait :global(picture) {
+    display: block;
+  }
+
+  .portrait :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--bg-alt);
+    border-radius: var(--r-lg);
+  }
+
+  @media screen and (width >= 1024px),
+    screen and (width >= 600px) and (height < 480px) {
+    .about {
+      grid-template-columns:
+        minmax(0, var(--measure-prose))
+        minmax(144px, 1fr);
+      column-gap: var(--s-9);
+    }
+
+    .copy {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .portrait {
+      grid-column: 2;
+      place-self: start end;
+      margin: calc(var(--d-1) * 0.2) 0 0;
+    }
+  }
+
+  @media screen and (width >= 1024px) and (height >= 480px) {
+    .about {
+      grid-template-columns:
+        minmax(0, var(--measure-prose))
+        minmax(200px, 1fr);
+    }
+
+    .portrait {
+      max-width: none;
+    }
+  }
+</style>

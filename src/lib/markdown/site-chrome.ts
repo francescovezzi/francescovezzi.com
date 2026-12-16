@@ -1,0 +1,163 @@
+import { defineHastPlugin, type HastVisitorContext } from "satteri";
+import { codeBlock } from "./code";
+import { markdownError } from "./errors";
+import { h, text, type Element } from "./hast";
+import { PAGE_IDS } from "../../site";
+import { icon } from "./icons";
+
+/** Ids the page shell and the post page give their own elements (docs/spec.md §4) */
+const RESERVED_IDS: ReadonlySet<string> = new Set(Object.values(PAGE_IDS));
+
+/**
+ * The site's markup around the post body (docs/spec.md §4): a copy-link button
+ * on each section heading, a bar with a Copy button on each code block, the class that draws the
+ * author's links, and list semantics that survive `list-style: none`. The data-copy-* attributes
+ * are the post script's hooks. Site only: the feed stays plain. It runs after satteriHeadingIdsPlugin(), which gives the
+ * headings their ids.
+ */
+export const siteChrome = defineHastPlugin({
+  name: "fv-site-chrome",
+  options: { position: true },
+  element: [
+    { filter: ["h2", "h3"], visit: linkSectionHeading },
+    { filter: ["pre"], visit: frameCodeBlock },
+    {
+      // The author's links only: Sätteri doesn't visit what a visitor adds, like a heading's link
+      filter: ["a"],
+      visit(link, ctx) {
+        ctx.setProperty(link, "className", ["fv-link"]);
+      },
+    },
+    {
+      // list-style: none makes Safari drop a list's semantics; the role restores them
+      filter: ["ul"],
+      visit(list, ctx) {
+        ctx.setProperty(list, "role", "list");
+      },
+    },
+  ],
+});
+
+/** Wraps a section heading with the button that copies its link */
+function linkSectionHeading(heading: Element, ctx: HastVisitorContext) {
+  const title = ctx.textContent(heading);
+  const id = linkableId(heading, title, ctx);
+  const level = heading.tagName;
+
+  // "On this page" moves focus to the h2 it jumps to
+  if (level === "h2") ctx.setProperty(heading, "tabIndex", -1);
+  ctx.wrapNode(
+    heading,
+    h("div", { className: ["fv-anchor-h", `fv-${level}`] }, [
+      copyLink(id, title, level === "h2" ? 16 : 14),
+    ]),
+  );
+}
+
+/** The id a heading's link and its "On this page" entry point to, or a build error naming the heading */
+function linkableId(
+  heading: Element,
+  title: string,
+  ctx: HastVisitorContext,
+): string {
+  const { id } = heading.properties;
+  if (typeof id !== "string") {
+    throw new Error("siteChrome runs after satteriHeadingIdsPlugin()");
+  }
+  // A title with no letters or digits slugs to nothing: its link would be `#`
+  if (id === "") {
+    // "On this page" lists the h2s only
+    const goingNowhere =
+      heading.tagName === "h2"
+        ? `its link and its "On this page" entry would go nowhere`
+        : "its link would go nowhere";
+    throw markdownError(
+      ctx.fileURL,
+      heading.position,
+      `the heading "${title}" has no letters or digits to make an id from, so ${goingNowhere}. Reword the heading`,
+    );
+  }
+  if (RESERVED_IDS.has(id)) {
+    throw markdownError(
+      ctx.fileURL,
+      heading.position,
+      `the heading "${title}" gets the id "${id}", which the post page uses for its own element. Reword the heading`,
+    );
+  }
+  return id;
+}
+
+/** The copy-link button, which sits after a heading's last word */
+function copyLink(id: string, title: string, iconSize: number): Element {
+  // The no-break space keeps the link on the heading's last line
+  return h("span", { className: ["fv-anchor-glue"] }, [
+    text("\u00a0"),
+    h(
+      "a",
+      {
+        className: ["fv-anchor", "fv-hit44"],
+        href: `#${id}`,
+        ariaLabel: `Copy link to section: ${title}`,
+        title: "Copy link",
+        dataCopyLink: "",
+      },
+      [
+        icon("link", "fv-copy-idle", iconSize),
+        icon("check", "fv-copy-done", iconSize),
+      ],
+    ),
+  ]);
+}
+
+/** Replaces a code block's `pre` with the bar (title and Copy) above a scrollable `pre` */
+function frameCodeBlock(pre: Element, ctx: HastVisitorContext) {
+  const block = codeBlock(pre, ctx);
+  if (!block) return;
+  const { code, title, source } = block;
+  const named = title ? `: ${title}` : "";
+
+  ctx.replaceNode(
+    pre,
+    h("div", { className: ["fv-code"] }, [
+      h("div", { className: ["fv-code-bar"] }, [
+        ...(title
+          ? [h("span", { className: ["fv-code-title"] }, [text(title)])]
+          : []),
+        copyCodeButton(named),
+      ]),
+      // Focusable, so the keyboard can scroll long lines; named, so that stop makes sense
+      h(
+        "pre",
+        {
+          className: ["fv-code-scroll"],
+          tabIndex: 0,
+          role: "region",
+          ariaLabel: `Code${named}`,
+        },
+        [h("code", { ...code.properties }, [text(source)])],
+      ),
+    ]),
+  );
+}
+
+/** The Copy button of a code block's bar; `named` is ": gae.py", or "" for an untitled block */
+function copyCodeButton(named: string): Element {
+  return h(
+    "button",
+    {
+      type: "button",
+      className: ["fv-btn", "fv-hit44", "fv-code-copy"],
+      dataCopyCode: "",
+    },
+    [
+      icon("copy", "fv-copy-idle", 15),
+      icon("check", "fv-copy-done", 15),
+      // Shows "Copy"; its accessible name is "Copy code: gae.py"
+      h("span", { className: ["fv-copy-idle"] }, [
+        text("Copy"),
+        h("span", { className: ["fv-sr-only"] }, [text(` code${named}`)]),
+      ]),
+      h("span", { className: ["fv-copy-done"] }, [text("Copied")]),
+    ],
+  );
+}

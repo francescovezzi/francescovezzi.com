@@ -1,0 +1,157 @@
+---
+// The appearance button. Its label names the next state, which only the browser knows, so
+// the script below keeps it in sync with window.FVTheme (src/scripts/theme.js).
+import type { ComponentProps } from "astro/types";
+import IconButton from "@/components/ui/IconButton.astro";
+import { PAGE_IDS } from "@/site";
+
+type Props = Omit<ComponentProps<typeof IconButton>, "label">;
+
+/** What the button does next, by the theme the page is in: the label names the other theme */
+const LABELS = {
+  light: "Switch to dark appearance",
+  dark: "Switch to light appearance",
+} as const;
+---
+
+<IconButton
+  {...Astro.props}
+  label={LABELS.light}
+  data-theme-toggle
+  data-label-light={LABELS.light}
+  data-label-dark={LABELS.dark}
+>
+  <svg
+    class="glyph"
+    aria-hidden="true"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+  >
+    <mask
+      id={PAGE_IDS.moonCut}
+      maskUnits="userSpaceOnUse"
+      x="-6"
+      y="-6"
+      width="36"
+      height="36"
+    >
+      <rect x="-6" y="-6" width="36" height="36" fill="#fff"></rect>
+      <circle class="cut" cx="16" cy="8" r="8" fill="#000"></circle>
+    </mask>
+    <circle
+      class="core"
+      cx="12"
+      cy="12"
+      r="9"
+      fill="currentColor"
+      mask={`url(#${PAGE_IDS.moonCut})`}
+    ></circle>
+    <g
+      class="rays"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+    >
+      <line x1="12" y1="1.75" x2="12" y2="3.75"></line>
+      <line x1="12" y1="20.25" x2="12" y2="22.25"></line>
+      <line x1="1.75" y1="12" x2="3.75" y2="12"></line>
+      <line x1="20.25" y1="12" x2="22.25" y2="12"></line>
+      <line x1="4.75" y1="4.75" x2="6.15" y2="6.15"></line>
+      <line x1="17.85" y1="17.85" x2="19.25" y2="19.25"></line>
+      <line x1="4.75" y1="19.25" x2="6.15" y2="17.85"></line>
+      <line x1="17.85" y1="6.15" x2="19.25" y2="4.75"></line>
+    </g>
+  </svg>
+</IconButton>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>(
+    "[data-theme-toggle]",
+  )) {
+    // The texts are the markup's (`data-label-light`, `data-label-dark`), as the frontmatter wrote them
+    const label = (theme: FVThemeName) => {
+      const text = button.getAttribute(`data-label-${theme}`);
+      if (text === null) return;
+      button.setAttribute("aria-label", text);
+      button.title = text;
+    };
+    label(window.FVTheme.get());
+    window.FVTheme.subscribe(label);
+    button.addEventListener("click", () => window.FVTheme.toggle());
+  }
+</script>
+
+<style>
+  /*
+   * A sun that turns into a moon: in light a small disc with rays; in dark the rays pull in, the
+   * disc grows and a mask circle slides over it to leave a crescent, in step with the page's colour
+   * fade. Transforms only (no animated r or cx), so every engine interpolates it. [data-theme] is
+   * set before first paint, so it is never wrong on load. Its size is even, like the 44px button it
+   * is centred in, so its box lands on whole pixels.
+   *
+   * It turns, so it is its own compositing layer. Left in the page's, the edge pixels of a glyph
+   * that turns came out one of two ways from one paint to the next on a tall page (a post of 4000px
+   * or more): the browser tiles a tall layer, and the glyph's rasterising followed the tiling
+   * (docs/decisions.md).
+   */
+  .glyph {
+    display: block;
+    overflow: visible;
+    will-change: transform;
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .core,
+  .rays,
+  .cut {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.25s ease;
+  }
+
+  .core {
+    transform: scale(0.5);
+  }
+
+  .cut {
+    transform: translate(10px, -10px);
+  }
+
+  /*
+   * No chip under a pointer: the glyph's own turn is the feedback, so the button shows the chip
+   * when it is pressed only. Unlayered, so they win over .fv-btn's (global.css), and :active is
+   * the later rule so the press still shows under the pointer.
+   */
+  @media (hover: hover) {
+    :global([data-theme-toggle]:hover) {
+      color: var(--muted);
+      background: transparent;
+    }
+  }
+
+  :global([data-theme-toggle]:active) {
+    color: var(--text);
+    background: var(--chip);
+  }
+
+  :global([data-theme="dark"]) .glyph {
+    transform: rotate(15deg);
+  }
+
+  :global([data-theme="dark"]) .core {
+    transform: scale(1);
+  }
+
+  :global([data-theme="dark"]) .cut {
+    transform: none;
+  }
+
+  :global([data-theme="dark"]) .rays {
+    opacity: 0;
+    transform: scale(0.5) rotate(45deg);
+  }
+</style>

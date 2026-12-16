@@ -1,0 +1,59 @@
+---
+// The h1 and optional lead shared by the post and About pages (docs/spec.md §5). Home and Writing
+// have IntroTitle instead. The title is the slot: text, or markup (a word in another language).
+interface Props {
+  lead?: string | undefined;
+  /** From 1024px the title and the lead centre their text: a post with no side track (PostColumn) */
+  centered?: boolean;
+}
+
+const { lead, centered = false } = Astro.props;
+---
+
+<h1 class:list={["title", { centered }]}>
+  <slot />
+</h1>
+{lead && <p class:list={["lead", { centered }]}>{lead}</p>}
+
+<style>
+  /* No measure of its own: a title takes its container's (the reading column) */
+  .title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--d-1);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+
+  /*
+   * In em, not rem: the lead's type keeps growing after the column stops, so a fixed width held fewer
+   * words as the screen widened. At 26.5em it breaks at the same words at every width the column
+   * allows, and fills the column at its 24px top size.
+   */
+  .lead {
+    max-width: 26.5em;
+    margin: var(--s-4) 0 0;
+    font-size: var(--t-1);
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /*
+   * A screen layout, like the column it sits in. The lead's box is centred as well as its text (it is
+   * narrower than the column), and it balances its lines, so a centred two-liner doesn't end on a stub.
+   */
+  @media screen and (width >= 1024px) {
+    .title.centered {
+      text-align: center;
+    }
+
+    .lead.centered {
+      margin-inline: auto;
+      text-align: center;
+      text-wrap: balance;
+    }
+  }
+</style>

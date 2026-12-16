@@ -1,0 +1,259 @@
+---
+// A strip of sky: the wordmark, the pages and the appearance button on --bg-alt, with the footer's
+// clouds hanging from its bottom edge and, at night on a wide screen, a few still stars
+// (docs/spec.md §5, §6).
+import ThemeToggle from "@/components/site/ThemeToggle.astro";
+import CloudBank from "@/components/ui/CloudBank.astro";
+import Star from "@/components/ui/Star.astro";
+import { ROUTES, SITE } from "@/site";
+
+/** The navigation item of the current page. A post marks Writing with "true", not "page". */
+export type NavKey = "home" | "writing" | "about" | "post";
+
+interface Props {
+  active?: NavKey | undefined;
+}
+
+type AriaCurrent = "page" | "true" | undefined;
+
+const { active } = Astro.props;
+const currentFor = (key: NavKey): AriaCurrent =>
+  active === key ? "page" : undefined;
+const links: { href: string; label: string; current: AriaCurrent }[] = [
+  {
+    href: ROUTES.writing,
+    label: "Writing",
+    current: active === "post" ? "true" : currentFor("writing"),
+  },
+  { href: ROUTES.about, label: "About", current: currentFor("about") },
+];
+---
+
+<header class="header">
+  <div class="fv-frame bar">
+    <div class="stars" aria-hidden="true">
+      <Star />
+      <Star />
+      <Star />
+      <Star sparkle />
+      <Star />
+      <Star />
+    </div>
+    <div class="start">
+      <a class="wordmark" href={ROUTES.home} aria-current={currentFor("home")}>
+        {SITE.givenName}
+        <span class="fv-sr-only"> </span>
+        {SITE.familyName}
+      </a>
+      <nav class="nav" aria-label="Main">
+        {links.map(({ href, label, current }) => (
+          <a class="link" href={href} aria-current={current}>
+            {label}
+          </a>
+        ))}
+      </nav>
+    </div>
+    <ThemeToggle class="toggle" />
+  </div>
+  <CloudBank edge="bottom" />
+</header>
+
+<style>
+  .header {
+    position: relative;
+    padding-top: env(safe-area-inset-top);
+    background: var(--bg-alt);
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    gap: var(--s-3);
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-block: var(--head-y);
+  }
+
+  /*
+   * Wordmark and pages share a baseline. At 320px, or with enlarged text, the pages wrap under
+   * the wordmark; the nav's negative margin cancels its links' padding to keep them aligned.
+   */
+  .start {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-5);
+    align-items: baseline;
+    min-width: 0;
+  }
+
+  /*
+   * One word, "FrancescoVezzi", in the brand face and the accent: the name as a logo, and the
+   * header's only clay. The hidden space keeps its accessible name "Francesco Vezzi". It only dims
+   * when pressed.
+   */
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    font-family: var(--font-brand);
+    font-size: var(--wordmark);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--accent-ink);
+    white-space: nowrap;
+    transition: opacity var(--dur-press) ease;
+  }
+
+  .nav {
+    display: flex;
+    gap: var(--s-2);
+    align-items: center;
+    margin-left: calc(-1 * var(--s-1));
+  }
+
+  /*
+   * Pages stay --text, so the wordmark is the header's only clay text. The page you are on, and a
+   * post's Writing (aria-current="true"), are underlined in --text: a mark and not a colour, so the
+   * cue doesn't rely on hue, and 2px and 6px below so it reads as a marker and not as a link (a
+   * link in prose is 1px, in a lighter clay, 0.2em below). Under a pointer any other page gets the
+   * same line in --accent-ink, as a title does (PostList.astro). That line is drawn on hover, not
+   * kept transparent at rest: forced-colours mode paints a transparent underline, and every page
+   * would look like the one you are on. Longhands on purpose: Safari before 26.2 drops a
+   * `text-decoration` shorthand that holds a thickness, and the mark vanished.
+   */
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    padding: 0 var(--s-1);
+    font-size: var(--nav-size);
+    color: var(--text);
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+    white-space: nowrap;
+    transition:
+      text-decoration-color var(--dur-base) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  .link[aria-current] {
+    text-decoration-line: underline;
+    text-decoration-color: currentcolor;
+  }
+
+  /* In fast. Out, a marked link's line fades over --dur-base; another page's line goes at once */
+  @media (hover: hover) {
+    /* Not the page you are on: it goes nowhere new. A post's Writing leads back to the index, so it hovers */
+    .link:not([aria-current="page"]):hover {
+      text-decoration-line: underline;
+      text-decoration-color: var(--accent-ink);
+      transition-duration: var(--dur-press), var(--dur-press);
+    }
+  }
+
+  .wordmark:active,
+  .link:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /* Optical alignment: the sun's rays, not the 44px box, line up with the gutter */
+  .toggle {
+    margin-right: -13px;
+  }
+
+  /*
+   * Six still stars in the band's empty middle, at night, from 821px, where the row has room: five
+   * dots and a four-point sparkle, [left, top, size, opacity] in the rules below. Nothing moves.
+   */
+  .stars {
+    position: absolute;
+    inset: 0;
+    display: none;
+    pointer-events: none;
+  }
+
+  .stars > :nth-child(1) {
+    top: 30%;
+    left: 52%;
+    width: 2px;
+    opacity: 0.5;
+  }
+
+  .stars > :nth-child(2) {
+    top: 66%;
+    left: 59%;
+    width: 3px;
+    opacity: 0.7;
+  }
+
+  .stars > :nth-child(3) {
+    top: 22%;
+    left: 65%;
+    width: 2px;
+    opacity: 0.4;
+  }
+
+  .stars > :nth-child(4) {
+    top: 52%;
+    left: 72%;
+    width: 8px;
+    opacity: 0.85;
+  }
+
+  .stars > :nth-child(5) {
+    top: 28%;
+    left: 79%;
+    width: 2px;
+    opacity: 0.55;
+  }
+
+  .stars > :nth-child(6) {
+    top: 68%;
+    left: 86%;
+    width: 2px;
+    opacity: 0.35;
+  }
+
+  @media (width < 375px) {
+    .start {
+      column-gap: var(--s-4);
+    }
+
+    .nav {
+      gap: var(--s-1);
+    }
+  }
+
+  @media (width >= 600px) {
+    .start {
+      column-gap: var(--s-8);
+    }
+
+    .nav {
+      gap: var(--s-5);
+    }
+  }
+
+  @media (width >= 821px) {
+    .start {
+      column-gap: var(--s-9);
+    }
+
+    .nav {
+      gap: var(--s-6);
+    }
+
+    :global([data-theme="dark"]) .stars {
+      display: block;
+    }
+  }
+
+  /* The site's navigation is of no use on paper */
+  @media print {
+    .header {
+      display: none;
+    }
+  }
+</style>

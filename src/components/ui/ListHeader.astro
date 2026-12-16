@@ -1,0 +1,24 @@
+---
+// The small label above a short list, in clay capitals: "Writing" on Home, "Keep reading" under a
+// post (docs/spec.md §5). The page sets the space below it.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"h2">;
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<h2 class:list={["header", className]} {...rest}>
+  <slot />
+</h2>
+
+<style>
+  .header {
+    margin: 0;
+    font-size: var(--t-4);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+</style>

@@ -1,0 +1,21 @@
+# Check that a link's #fragment exists on its page, for both `pnpm links` and `pnpm links:external`
+include_fragments = "anchor-only"
+
+exclude = [
+  # Own domain: pages are checked as local files in dist/, not over the network
+  '^https://francescovezzi\.com',
+  # Profiles on sites that refuse automated requests. A profile is set by hand in src/site.ts, so it
+  # is checked by hand: open it when it is added or changed (docs/decisions.md, Link check)
+  # LinkedIn answers automated requests with status 999
+  '^https://(www\.)?linkedin\.com',
+  # ResearchGate answers automated requests with 403 (a bot challenge)
+  '^https://(www\.)?researchgate\.net',
+  # Google Scholar answers 403 to GitHub's runners (shared cloud IPs), where the Links workflow runs
+  '^https?://scholar\.google\.[a-z.]+([/?#]|$)',
+  # Own repo (the README's workflow badges): private for now, so GitHub answers 404 to anyone
+  # signed out. Remove this once the repo is public.
+  '^https://github\.com/francescovezzi/francescovezzi\.com(\.git)?([/?#]|$)',
+]
+# Retries a 429, a timeout and a dropped connection. Any other status fails at once, so the
+# Links workflow checks again a few minutes later when a check fails, rather than accepting a 5xx.
+max_retries = 3

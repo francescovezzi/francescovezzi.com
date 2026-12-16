@@ -1,0 +1,275 @@
+---
+// Posts as rows (docs/spec.md §5), in one of three variants. With no posts it renders nothing, not
+// an empty list (a site may have no published post); the page leaves out what introduced the list.
+//   full:    Home's. Title, excerpt and "Read more", no date: Home greets, Writing is the archive.
+//            Two links to the post: the title, the row's one link for a keyboard and a screen
+//            reader, and "Read more", its duplicate for a pointer and a finger, hidden from both.
+//   index:   Writing's. The title with its date inline after it, then the excerpt; the title link
+//            is stretched over the row, so each row is one link and one tap target.
+//   compact: "Keep reading". The title and the excerpt, as index but with no date: the byline is a
+//            post page's only date. At the end of a post the reader is choosing what to read next,
+//            and a title alone rarely says what is inside. The title link is stretched over the row.
+import type { HTMLAttributes } from "astro/types";
+import ArrowIcon from "@/assets/icons/arrow-right.svg";
+import PostDate from "@/components/posts/PostDate.astro";
+import { postPath, type Post } from "@/lib/posts";
+
+type Props = HTMLAttributes<"ul"> & {
+  posts: readonly Post[];
+  /** The level of each title: one below the heading that introduces the list */
+  headingLevel: 2 | 3;
+  variant: "full" | "index" | "compact";
+};
+
+const { posts, headingLevel, variant, class: className, ...rest } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+---
+
+{posts.length > 0 && (
+  <ul
+    role="list"
+    class:list={["list", variant, { stretched: variant !== "full" }, className]}
+    {...rest}
+  >
+    {posts.map((post) => {
+      const href = postPath(post);
+      const { title, excerpt, date } = post.data;
+      return (
+        <li class="row">
+          {variant === "index" ? (
+            <div class="head">
+              <Heading class="title">
+                <a class="link" href={href}>
+                  {title}
+                </a>
+              </Heading>
+              <PostDate class="date" day={date} />
+            </div>
+          ) : (
+            <Heading class="title">
+              <a class="link" href={href}>
+                {title}
+              </a>
+            </Heading>
+          )}
+          <p class="excerpt">{excerpt}</p>
+          {variant === "full" && (
+            <a class="more" href={href} aria-hidden="true" tabindex="-1">
+              Read more
+              <ArrowIcon
+                class="arrow"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              />
+            </a>
+          )}
+        </li>
+      );
+    })}
+  </ul>
+)}
+
+<style>
+  /*
+   * Only the reset of the browser's margins. A type selector is less specific than the class a
+   * page passes in, so the page's margin wins whichever order Astro links the stylesheets in.
+   */
+  ul {
+    margin: 0;
+  }
+
+  /* Every list shares the post column's width, and has no rules between its rows */
+  .list {
+    display: flex;
+    flex-direction: column;
+    max-width: var(--measure-prose);
+    padding: 0;
+    list-style: none;
+  }
+
+  .full {
+    gap: var(--s-9);
+  }
+
+  .index,
+  .compact {
+    gap: var(--s-8);
+  }
+
+  .row {
+    position: relative;
+  }
+
+  .title {
+    margin: 0;
+    font-family: var(--font-ui);
+  }
+
+  .full .title {
+    margin-bottom: var(--s-2);
+    font-size: var(--d-list);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .compact .title {
+    font-size: var(--d-5);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  /* An index row's first line: the title and its date run on, and the date wraps whole */
+  .head {
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .index .title {
+    display: inline;
+    font-size: var(--d-5);
+    font-weight: 600;
+    letter-spacing: -0.005em;
+  }
+
+  .date {
+    display: inline-block;
+    margin-left: var(--s-3);
+    font-size: var(--t-4);
+    font-variant-numeric: tabular-nums;
+    color: var(--faint);
+    white-space: nowrap;
+  }
+
+  /*
+   * A title rests at --text and underlines on hover: 2px, in --accent-ink, at the prose links'
+   * offset. A title is content, so it answers as a link in a post does (an underline), not as the
+   * footer's links do (a colour): a big bold title turning clay was the loudest change on the page,
+   * and an underline doesn't depend on telling the hue apart. The underline is always there and
+   * transparent at rest, so only its colour moves and nothing shifts. Longhands: Safari before
+   * 26.2 drops a `text-decoration` shorthand that holds a thickness.
+   */
+  .link {
+    color: var(--text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: transparent;
+    text-underline-offset: var(--underline-offset);
+    transition:
+      text-decoration-color var(--dur-base) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  /* Pressed, on every device: the title dims */
+  .link:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /*
+   * A stretched row (index or compact) is one link: the title's ::after covers the row, date and excerpt
+   * included
+   */
+  .stretched .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* The ring goes around the whole row, not the title */
+  .stretched .link:focus-visible {
+    outline: none;
+  }
+
+  .stretched .link:focus-visible::after {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset-row);
+    border-radius: var(--r-md);
+  }
+
+  /* A row that is one link: pressed anywhere on it, the title dims */
+  .stretched .row:active .link {
+    opacity: var(--pressed-opacity);
+  }
+
+  .excerpt {
+    max-width: var(--measure-text);
+    margin: 0;
+    font-family: var(--font-read);
+    font-size: var(--t-3);
+    line-height: var(--lh-read);
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  /* Home's title carries the space above its excerpt; the other rows put it here */
+  .stretched .excerpt {
+    margin-top: var(--s-2);
+  }
+
+  .more {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: var(--hit);
+    margin-top: var(--s-1);
+    font-size: var(--t-4);
+    font-weight: 700;
+    color: var(--text);
+    transition:
+      color var(--dur-base) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  .more:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  .arrow {
+    display: block;
+    flex: none;
+    color: var(--accent-ink);
+  }
+
+  /*
+   * Where a pointer can hover, a title underlines on its own hover, which on Writing and in Keep
+   * reading is anywhere on the row (the row is the link). Home's "Read more" turns to the accent
+   * instead: it is an action with an arrow, like the "All writing" pill, and actions answer with
+   * colour (at 14px a 2px underline is heavy, and would stop short of the arrow). Home's arrow
+   * fades in while the pointer is anywhere on the row: opacity only, its space always kept, so
+   * nothing moves. With no hover, the arrow is always shown.
+   */
+  @media (hover: hover) {
+    .link:hover {
+      text-decoration-color: var(--accent-ink);
+    }
+
+    .more:hover {
+      color: var(--accent-ink);
+    }
+
+    .arrow {
+      opacity: 0;
+      transition: opacity var(--dur-base) ease;
+    }
+
+    .row:hover .arrow {
+      opacity: 1;
+    }
+  }
+
+  .row:has(.link:focus-visible) .arrow {
+    opacity: 1;
+  }
+
+  /* "Read more" is a pointer's duplicate of the title: of no use on paper */
+  @media print {
+    .more {
+      display: none;
+    }
+  }
+</style>

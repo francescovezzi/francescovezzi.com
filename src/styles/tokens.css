@@ -1,0 +1,358 @@
+/*
+ * Design tokens: the only place with raw values (Stylelint enforces tokens everywhere else).
+ * Light values on :root; theme.js sets data-theme="dark" on <html> before first paint.
+ *
+ * Contrast (WCAG 2.2 AA, both themes): every text token is at least 4.9:1 on every surface
+ * it sits on; the lowest is --faint on --bg-alt, 4.94:1 in light. The focus ring is 6.4:1 or
+ * more everywhere. Re-check if you move a colour.
+ */
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    /* Surfaces and text */
+    --bg: oklch(98.53% 0.0029 84.56deg);
+    --bg-alt: oklch(96.13% 0.007 88.64deg);
+    --card: oklch(100% 0 89.88deg);
+    --text: oklch(21.89% 0.0065 78.18deg);
+    --prose: oklch(30.77% 0.0105 73.52deg);
+
+    /*
+     * Bold in running text: half-way between --prose and --text, so it reads above the body without
+     * outranking the headings. One mix serves every palette, as it follows the two tokens it is made
+     * of. Light type on dark looks heavier, so more than half-way made it outshine them in dark.
+     */
+    --strong: color-mix(in oklch, var(--prose) 50%, var(--text));
+    --muted: oklch(44.44% 0.0096 73.64deg);
+    --faint: oklch(52% 0.0091 56.26deg);
+    --border: oklch(92.59% 0.0075 80.72deg);
+    --border-soft: oklch(94.93% 0.007 88.64deg);
+
+    /* Accent: a warm clay. --accent-ink is the text-sized one, --accent-soft a fill under it */
+    --accent: oklch(57% 0.12 37deg);
+    --accent-ink: oklch(48% 0.115 35deg);
+    --accent-soft: oklch(57% 0.12 37deg / 10%);
+    --accent-soft-hover: color-mix(
+      in oklch,
+      var(--accent) 16%,
+      transparent
+    ); /* the pill under a pointer: still 5:1 under --accent-ink */
+
+    --accent-ink-lit: oklch(
+      from var(--accent-ink) calc(l + 0.06) c h
+    ); /* the same clay, brighter: no hue shift, so it never reads as a second accent. The 404's link under a pointer */
+
+    /*
+     * Text selection: pale sage, a hue of its own so it never reads as the accent, opaque and the
+     * same on every surface. One ink for every selected run, links and muted text included: 11:1,
+     * and 1.5:1 off --bg, about the system's own highlight.
+     */
+    --selection: oklch(84% 0.1 138deg);
+    --selection-ink: var(--text);
+
+    /*
+     * The stars of the footer and of the header's night sky, and the TV mark (the footer's
+     * sign-off, the 404) and its "fv". The cards and the icons draw the mark in the hex of these
+     * (src/lib/mark/colors.ts), held to them by a test.
+     */
+    --star: var(--faint);
+    --mark: var(--accent);
+    --mark-ink: oklch(98.53% 0.0029 84.56deg);
+
+    /* Hover and press chip behind icon buttons; reads on --bg and --bg-alt */
+    --chip: oklch(21.89% 0.0065 78.18deg / 6%);
+
+    /* The four-point star of the night skies (Star.astro): the one shape a sparkle is cut to (`clip-path`) */
+    --sparkle: polygon(
+      50% 0,
+      62% 38%,
+      100% 50%,
+      62% 62%,
+      50% 100%,
+      38% 62%,
+      0 50%,
+      38% 38%
+    );
+
+    /* How far a link fades while it is pressed */
+    --pressed-opacity: 0.6;
+
+    /*
+     * Motion: how long a state change takes. A timing only one component uses stays with it.
+     * The reduced-motion block in global.css cuts every duration, whatever these say.
+     */
+    --dur-press: 0.1s; /* the fade to --pressed-opacity */
+    --dur-fast: 0.15s; /* colour on hover and press of a control or an inline link */
+    --dur-base: 0.2s; /* the default: colour and border changes of rows and lists, a glyph's turn */
+    --dur-theme: 0.3s; /* the page's colours following a theme toggle */
+    --dur-open: 0.3s; /* a disclosure easing open, and its chevron turning with it */
+
+    /* The curve of a glyph turning */
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Code block: the "more to scroll" edge */
+    --edge-shadow: oklch(21.89% 0.0065 78.18deg / 14%);
+
+    /*
+     * Keyboard focus ring, strong in both themes. Drawn outside its control by --ring-offset,
+     * or inside by --ring-inset where a container would clip an outer ring.
+     */
+    --ring: var(--accent-ink);
+    --ring-width: 2px;
+    --ring-offset: 3px;
+    --ring-offset-row: 6px; /* around a whole list row, clear of its text */
+    --ring-inset: calc(var(--ring-width) * -1);
+    --shadow: 0 1px 2px oklch(21.89% 0.0065 78.18deg / 5%);
+
+    /* Radii: one base, every corner derived from it */
+    --radius: 12px;
+    --r-xs: calc(var(--radius) - 8px); /* 4px: inline code */
+    --r-sm: calc(var(--radius) - 4px); /* 8px: small controls */
+    --r-md: var(--radius); /* 12px: buttons, code, notes */
+    --r-lg: calc(var(--radius) + 4px); /* 16px: covers, portrait */
+    --r-full: 999px; /* pills and dots: "All writing", a star */
+    --r-ellipse: 50%; /* an ellipse of any size: the footer's clouds */
+
+    /* Spacing scale (4px base): every gap, margin and padding uses one of these */
+    --s-1: 4px;
+    --s-2: 8px;
+    --s-3: 12px;
+    --s-4: 16px;
+    --s-5: 20px;
+    --s-6: 24px;
+    --s-7: 32px;
+    --s-8: 40px;
+    --s-9: 48px;
+    --s-10: 64px;
+
+    /*
+     * Layout
+     * gutter: proportional, not stepped: 20px on the narrowest phones, 24px at 375, about 49px at
+     * 768, 64px from 1000px up. It grows with the fluid display sizes, so the margin keeps its
+     * proportion to the type at every width.
+     * frame: header, footer and every page section. Its content box is never wider than 1000px.
+     */
+    --gutter: clamp(20px, 6.4vw, 64px);
+    --frame: calc(1000px + 2 * var(--gutter));
+    --hit: 44px; /* minimum hit target for every link and control */
+
+    /* Measures */
+    --measure-lead: 30em; /* the footer statement: 600px at its 20px top size, in em so it scales with its own type as --t-read grows past the column's stop */
+    --measure-text: 32em; /* running text and captions: 70 to 72 characters in Google Sans at any size */
+
+    /*
+     * The post frame: one reading column below 1024px; from 1024px the text column, then the right
+     * track ("On this page" when the post asks for it). measure-prose is the text column, and the
+     * About page's and the lists': in rem, so the measure holds when the reader enlarges text.
+     */
+    --measure-prose: 40rem;
+    --toc-min: 176px;
+    --toc-max: 220px;
+
+    /*
+     * Fluid vertical rhythm, shared by every page so each page's first line sits at the same height
+     * page-top: top of a page (generous on purpose: the header breathes before the first line), and
+     * of the closing nav under a post. page-bottom: end of a page, before the footer's clouds.
+     * block: between major blocks inside a page, and the footer's top padding.
+     */
+    --page-top: clamp(72px, 12vw, 128px);
+    --page-bottom: clamp(96px, 16vw, 160px);
+    --block: clamp(48px, 8vw, 72px);
+
+    /*
+     * An intro to its list (Home: to the "Writing" label; Writing: the h1 to its rows). Clearly more
+     * than --block and than the gap between rows, so the section break never reads as one more row.
+     */
+    --list-top: clamp(80px, 11vw, 120px);
+
+    /*
+     * Font families, each with a metric-matched fallback (fonts.css). Lora is the voice: headings,
+     * the intros, the pull quote. Google Sans carries two roles under two names that point at
+     * one face, so either can change alone: --font-read is what is read as a sentence (prose,
+     * leads, excerpts, the footer statement), --font-ui what is operated (the page's default: nav,
+     * titles in lists, meta, labels, buttons). JetBrains Mono is code. Nunito is the brand, at 800
+     * only: the header's wordmark, and the cards' (the TV's "fv" is an outline, not text).
+     */
+    --font-display: "Lora", "Lora Fallback", georgia, serif;
+    --font-read: "Google Sans", "Google Sans Fallback", system-ui, sans-serif;
+    --font-ui: "Google Sans", "Google Sans Fallback", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --font-brand: "Nunito", "Nunito Fallback", system-ui, sans-serif;
+
+    /*
+     * Display sizes (Lora headings), fluid up to the desktop size
+     * d-1 grows only while the reading column does (34px at 542px to 46px at 734px, where the
+     * column stops at 640px), so a title breaks at the same words from 542px up.
+     * d-3: 24→29 from about 700px, post h2; stays 1.4× or more below the title on phones.
+     * d-4: 21→25 from about 750px, pull quote, footer statement.
+     * d-list: the title of a Home row, 20→22px in step with the column, a step under d-intro.
+     * d-intro: the Lora 400 intros (Home's, Writing's h1): 22px on phones, 24px from 800px.
+     * d-h3: a post's `###`, 1.125× t-read (20.25→22.5px), so it follows the reading size. A Lora like
+     * the h2, which is 1.19 to 1.29× it, and a step over the body, so it never reads as bold.
+     */
+    --d-1: clamp(2.125rem, 6.27vw, 2.875rem); /* 34→46: page title */
+    --d-3: clamp(1.5rem, 1.1rem + 1.6vw, 1.8125rem);
+    --d-4: clamp(1.3125rem, 1rem + 1.2vw, 1.5625rem);
+    --d-list: clamp(1.25rem, 3vw, 1.375rem);
+    --d-intro: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
+    --d-5: 1.25rem; /* 20: Writing's index titles, Keep reading, Home's greeting */
+    --d-h3: calc(var(--t-read) * 1.125);
+
+    /*
+     * Text sizes (Google Sans and mono), in rem so the reader's font-size setting applies.
+     * t-1: 19→24 from about 1070px, leads: a small step over t-read on phones (set apart by
+     * --muted and placement), so it never rivals the headline. t-read: 18→20, all running prose.
+     */
+    --t-1: clamp(1.1875rem, 1rem + 0.75vw, 1.5rem);
+    --t-read: clamp(1.125rem, 0.95rem + 0.45vw, 1.25rem);
+    --t-3: 1rem; /* 16: secondary body */
+    --t-4: 0.875rem; /* 14: small body, UI, code, post meta */
+    --t-5: 0.8125rem; /* 13: code-bar labels only, never reading text */
+
+    /* Running-text leading: tighter on phone-length lines (about 37 characters), opens up at desktop measure */
+    --lh-read: 1.55;
+
+    /* Header: wordmark size, page-link size, padding above and below the row (all three step up at 821px) */
+    --wordmark: 1.25rem;
+    --nav-size: var(--t-4);
+    --head-y: var(--s-3);
+
+    /* One underline geometry for every underlined link; in em, so it scales with the text */
+    --underline-offset: 0.2em;
+
+    /*
+     * Inside running text: the size of inline code, and the resting underline of a link. A link's
+     * colour is only 1.4 to 1.8:1 against the text around it, so the underline carries it: 70% of
+     * --accent-ink is 3.3:1 or more against --bg and --bg-alt in both themes (40% of --accent was
+     * 1.8:1 in light and 1.5:1 in dark). Re-check if --accent-ink moves.
+     */
+    --code-inline: 0.8em;
+    --link-underline: color-mix(in srgb, var(--accent-ink) 70%, transparent);
+
+    /* Where in-page jumps land, and where the sticky table of contents sits */
+    --anchor-top: var(--s-10);
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --bg: oklch(18.34% 0.0068 78.14deg);
+    --bg-alt: oklch(20.7% 0.0075 67.39deg);
+
+    /* Above --bg-alt: in dark a raised surface is lighter, so the skip link reads as a control */
+    --card: oklch(23.5% 0.0078 67.4deg);
+    --text: oklch(98.23% 0.0029 84.56deg);
+    --prose: oklch(88.45% 0.0098 72.65deg);
+    --muted: oklch(71.61% 0.0091 56.26deg);
+    --faint: oklch(64% 0.0116 58.07deg);
+    --border: oklch(27.15% 0.0094 67.42deg);
+    --border-soft: oklch(24.12% 0.0087 75.19deg);
+    --accent: oklch(63% 0.115 37deg);
+    --accent-ink: oklch(79% 0.075 35deg);
+    --accent-soft: oklch(65% 0.105 37deg / 13%);
+
+    /* The system's dark highlight turned toward green; the text on it stays light, 6.3:1 */
+    --selection: oklch(47% 0.06 165deg);
+    --star: var(--muted);
+    --chip: oklch(98.23% 0.0029 84.56deg / 8%);
+    --edge-shadow: oklch(0% 0 0deg / 45%);
+    --shadow: 0 1px 2px oklch(0% 0 0deg / 30%);
+  }
+
+  /*
+   * The night scene (the 404): the link-preview cards' sky, in both appearances, so every token a
+   * page reads is swapped and the page is the card it shares as. Screen only: paper keeps the light
+   * palette. `html:root[…]` outranks `:root[data-theme="dark"]` without needing the theme script.
+   * --beam-from and --beam-to are the scene's own: the TV's light.
+   */
+  @media screen {
+    html:root[data-scene="night"] {
+      color-scheme: dark;
+
+      --bg: oklch(22% 0.04 282deg);
+      --bg-alt: oklch(25% 0.045 282deg);
+      --card: oklch(28% 0.045 282deg);
+      --text: oklch(98.53% 0.0029 84.56deg);
+      --prose: oklch(90% 0.01 282deg);
+      --muted: oklch(80% 0.02 282deg);
+      --faint: oklch(74% 0.02 282deg);
+      --border: oklch(36% 0.045 282deg);
+      --border-soft: oklch(31% 0.045 282deg);
+      --accent: oklch(63% 0.115 37deg);
+      --accent-ink: oklch(76% 0.11 40deg); /* 7.8:1 on --bg */
+      --accent-soft: oklch(65% 0.105 37deg / 13%);
+      --chip: oklch(98.53% 0.0029 84.56deg / 8%);
+      --selection: oklch(47% 0.06 165deg);
+      --star: oklch(86% 0.03 85deg);
+      --mark: oklch(57% 0.12 37deg);
+      --beam-from: oklch(86% 0.06 80deg / 34%);
+      --beam-to: oklch(86% 0.06 80deg / 12%);
+    }
+  }
+
+  /*
+   * Increase Contrast (a macOS and iOS accessibility setting): secondary text steps up toward
+   * --prose and keeps its rank below --text; borders darken so rows and rules hold.
+   */
+  @media (prefers-contrast: more) {
+    :root {
+      --muted: oklch(36% 0.0105 73.52deg);
+      --faint: oklch(42% 0.0096 70deg);
+      --border: oklch(78% 0.0094 80deg);
+      --border-soft: oklch(85% 0.0085 85deg);
+    }
+
+    :root[data-theme="dark"] {
+      --muted: oklch(84% 0.0098 70deg);
+      --faint: oklch(78% 0.0091 60deg);
+      --border: oklch(44% 0.0094 67deg);
+      --border-soft: oklch(38% 0.0087 72deg);
+    }
+  }
+
+  /*
+   * On paper: always the light palette, in pure black on white. A browser drops backgrounds when
+   * it prints but keeps the text colour, so dark-theme text would print near-white. The frame has
+   * no gutters and the vertical rhythm shrinks: the sheet's own margins are the page's.
+   */
+  @media print {
+    :root,
+    :root[data-theme="dark"] {
+      --bg: #fff;
+      --bg-alt: #fff;
+      --card: #fff;
+      --text: #000;
+      --prose: #1a1a1a;
+      --muted: #444;
+      --faint: #555;
+      --border: #bbb;
+      --border-soft: #ddd;
+      --accent: #666;
+      --accent-ink: #000;
+      --accent-soft: transparent;
+      --gutter: 0px;
+      --frame: none;
+      --page-top: 0px;
+      --page-bottom: 0px;
+      --block: var(--s-7);
+      --list-top: var(--s-7);
+
+      color-scheme: light;
+    }
+  }
+
+  /*
+   * From 821px the header row gets --s-6 above and below (92px, against 68px: 12 + 44 + 12) with a
+   * 22px wordmark and 16px links, and running text opens up to 1.65. The top inset deliberately
+   * stays below the side gutter: chrome stays compact, content starts sooner. The header isn't
+   * sticky, so its height is free once you scroll.
+   */
+  @media (width >= 821px) {
+    :root {
+      --head-y: var(--s-6);
+      --wordmark: 1.375rem;
+      --nav-size: var(--t-3);
+      --lh-read: 1.65;
+    }
+  }
+}

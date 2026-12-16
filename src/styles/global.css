@@ -1,0 +1,240 @@
+/*
+ * The global stylesheet, imported once by BaseLayout. Global rules live in the cascade layers
+ * below, in this order. Component styles (Astro scoped <style>) are unlayered, so they win
+ * over every layer without specificity tricks: components never need !important.
+ */
+@layer tokens, reset, base, patterns, prose, utilities;
+
+@import url("./fonts.css");
+@import url("./tokens.css");
+
+@layer reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    /* stylelint-disable-next-line property-no-vendor-prefix -- iOS Safari still needs the prefix */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+
+    /* The :active states replace the grey tap flash */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--bg);
+  }
+
+  /*
+   * A theme toggle cross-fades the whole page in one View Transition (theme.js), so every surface,
+   * text and border changes together: html and body have no colour transition of their own. The
+   * hover and press easing of links, rows and controls stays, and a theme change eases them too, a
+   * moment behind the fade; where View Transitions aren't supported the page changes at once and
+   * only those ease.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-timing-function: ease;
+    animation-duration: var(--dur-theme);
+  }
+
+  body {
+    font-family: var(--font-ui);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* One ink for every selected run, links and muted text included */
+  ::selection {
+    color: var(--selection-ink);
+    background: var(--selection);
+  }
+
+  :focus-visible {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: var(--ring-offset);
+  }
+
+  /* stylelint-disable declaration-no-important -- reduced motion must override every component */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+
+    /* `*` doesn't reach this pseudo-element. Its own rule: a browser that lacks it drops only this one */
+    ::details-content {
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* stylelint-enable declaration-no-important */
+}
+
+/* Shared by components and by the HTML the Markdown pipeline emits */
+@layer patterns {
+  /*
+   * Running text: the size, leading, face and tone of text that is read in full, with no tracking:
+   * reading text has none. All inherit, so a wrapper of paragraphs takes it for all of them. A
+   * post's own paragraphs get the same from prose.css, by selector, since the Markdown pipeline
+   * emits them with no class.
+   */
+  .fv-read {
+    font-family: var(--font-read);
+    font-size: var(--t-read);
+    line-height: var(--lh-read);
+    color: var(--prose);
+  }
+
+  /*
+   * A link in running text: ExternalLink, and a post's own links (the Markdown pipeline gives them
+   * the class). On paper a link to another site is followed by its address.
+   */
+  .fv-link {
+    color: var(--accent-ink);
+
+    /* Longhands, not `underline 1px`: Safari before 26.2 drops a shorthand that holds a thickness, and the link lost its underline */
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--link-underline);
+    text-underline-offset: var(--underline-offset);
+    transition:
+      text-decoration-color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  @media (hover: hover) {
+    .fv-link:hover {
+      text-decoration-color: currentcolor;
+    }
+  }
+
+  .fv-link:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  @media print {
+    .fv-link[href^="http"]::after {
+      content: " (" attr(href) ")";
+      font-size: var(--code-inline);
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  /*
+   * Icon buttons and the code Copy button: the button itself (inline-flex, borderless, pointer),
+   * its colours, and a --chip behind the glyph on hover and press. Size and radius are each
+   * component's.
+   */
+  .fv-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--muted);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    transition:
+      color var(--dur-fast) ease,
+      background-color var(--dur-fast) ease;
+  }
+
+  @media (hover: hover) {
+    .fv-btn:hover {
+      color: var(--text);
+      background: var(--chip);
+    }
+  }
+
+  .fv-btn:active {
+    color: var(--text);
+    background: var(--chip);
+  }
+
+  /* After :hover, so the confirmation shows under the pointer too */
+  .fv-btn[data-copied="true"] {
+    color: var(--accent-ink);
+  }
+
+  /*
+   * Copy feedback: each control holds both states in its markup, and for 1.8 s after a copy
+   * src/scripts/clipboard.ts sets data-copied="true" on it.
+   */
+  .fv-copy-done {
+    display: none;
+  }
+
+  [data-copied="true"] > .fv-copy-idle {
+    display: none;
+  }
+
+  [data-copied="true"] > .fv-copy-done {
+    display: revert;
+  }
+}
+
+@layer utilities {
+  /* Visually hidden, still announced */
+  .fv-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A 44px hit target for small controls: the painted size stays, the target grows (WCAG 2.5.8) */
+  .fv-hit44 {
+    position: relative;
+  }
+
+  .fv-hit44::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--hit));
+    height: max(100%, var(--hit));
+    border-radius: inherit;
+    transform: translate(-50%, -50%);
+  }
+
+  /*
+   * The site frame: centred, at most --frame wide, with the fluid --gutter (tokens.css) clear of
+   * notches. An element that uses it sets only its vertical padding and margins; to change the
+   * gutter, reassign --gutter rather than padding-inline.
+   */
+  .fv-frame {
+    max-width: var(--frame);
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), env(safe-area-inset-left))
+      max(var(--gutter), env(safe-area-inset-right));
+  }
+}
+
+/* The sheet's own margins: the page's gutters are zero in print (tokens.css) */
+@page {
+  margin: 18mm 16mm;
+}

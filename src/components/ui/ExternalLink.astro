@@ -1,0 +1,21 @@
+---
+// A link to another site, in running text (docs/spec.md §5). It is drawn like a link in a post, opens
+// in a new tab and says so, and on paper it is followed by its address.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = Omit<HTMLAttributes<"a">, "href" | "target" | "rel"> & {
+  href: string;
+};
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<a
+  class:list={["fv-link", className]}
+  {...rest}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  <slot />
+  <span class="fv-sr-only"> (opens in new tab)</span>
+</a>

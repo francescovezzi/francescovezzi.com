@@ -1,0 +1,19 @@
+---
+// A day as the site shows it (docs/spec.md §4): a `<time>` with the ISO day for machines and the
+// label for readers. Every date on a page, in a list row or the byline, is one, so the two can't
+// drift apart. A class from the page or the component that uses it reaches the `<time>` itself.
+import type { HTMLAttributes } from "astro/types";
+import { isoDate } from "@/lib/day";
+import { dateLabel } from "@/lib/posts";
+
+type Props = Omit<HTMLAttributes<"time">, "datetime"> & {
+  /** The day to show */
+  day: Date;
+};
+
+const { day, ...rest } = Astro.props;
+---
+
+<time datetime={isoDate(day)} {...rest}>
+  {dateLabel(day)}
+</time>

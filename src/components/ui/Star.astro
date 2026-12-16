@@ -1,0 +1,32 @@
+---
+// One star of a night sky: a round one, or a four-point sparkle (docs/spec.md §5). The header's,
+// the footer's and the 404's skies are made of them, and hide them from assistive technology. A
+// star is square and has no place of its own (the CSP forbids `style=""`): the sky sets each one's
+// width and position by its order in it (`.sky > :nth-child(2)`), and may pass a class, as the
+// footer does to show its farthest stars from 600px. A sky's own classes must not be named `star`
+// or `sparkle` (docs/decisions.md, Astro hazards).
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"span"> & {
+  /** A four-point sparkle, not a round star */
+  sparkle?: boolean;
+};
+
+const { sparkle = false, class: className, ...rest } = Astro.props;
+---
+
+<span class:list={["star", { sparkle }, className]} {...rest}></span>
+
+<style>
+  .star {
+    position: absolute;
+    aspect-ratio: 1;
+    background: var(--star);
+    border-radius: var(--r-full);
+  }
+
+  /* Every point lies inside the round star's circle, so the rounding changes nothing here */
+  .sparkle {
+    clip-path: var(--sparkle);
+  }
+</style>

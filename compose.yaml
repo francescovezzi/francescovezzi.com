@@ -1,0 +1,37 @@
+services:
+  dev:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: site-dev
+    ports:
+      - "127.0.0.1:4321:4321" # astro dev
+      - "127.0.0.1:4323:4323" # pnpm preview (wrangler dev)
+      - "127.0.0.1:9323:9323" # playwright show-report
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - claude:/home/dev/.claude
+    environment:
+      - CLAUDE_CONFIG_DIR=/home/dev/.claude
+    init: true
+    shm_size: "2gb"
+
+  ci:
+    profiles: [ci]
+    image: site-dev
+    pull_policy: never
+    environment:
+      CI: "true"
+    volumes:
+      - .:/app
+      - /app/node_modules # fresh, throwaway node_modules
+    command: bash -c "pnpm install --frozen-lockfile && pnpm verify"
+    init: true
+    shm_size: "2gb"
+
+volumes:
+  node_modules:
+  claude:

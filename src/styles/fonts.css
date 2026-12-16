@@ -1,0 +1,49 @@
+/*
+ * Webfonts, self-hosted with Fontsource (docs/spec.md §8). Each family has a metric-matched local
+ * fallback, so text doesn't shift when the webfont arrives. A face downloads only when the page
+ * draws text in it, so a weight imported here that a page doesn't use costs no request.
+ *
+ * Nunito 800 is the header's wordmark, so every page with a header draws it. The "fv" of the TV
+ * mark is no webfont: it is an outline in the drawing (`lettersPath` in src/lib/mark/tv.ts), laid out
+ * once from the same face.
+ *
+ * Not here: Lora 400 (Home's and Writing's intros: those two pages import it), and JetBrains Mono
+ * 400 and Lora 600 (a post's code, and its `##` and `###`: PostBody imports them).
+ */
+@import url("@fontsource/lora/500.css");
+@import url("@fontsource/lora/500-italic.css");
+@import url("@fontsource/nunito/800.css");
+@import url("@fontsource/google-sans/400.css");
+@import url("@fontsource/google-sans/400-italic.css");
+@import url("@fontsource/google-sans/500.css");
+@import url("@fontsource/google-sans/600.css");
+@import url("@fontsource/google-sans/700.css");
+
+@font-face {
+  font-family: "Google Sans Fallback";
+  src: local("Arial");
+  ascent-override: 97.37%;
+  descent-override: 28.83%;
+  line-gap-override: 0%;
+  size-adjust: 99.21%;
+}
+
+@font-face {
+  font-family: "Lora Fallback";
+  src: local("Times New Roman");
+  ascent-override: 96.86%;
+  descent-override: 26.36%;
+  line-gap-override: 0%;
+  size-adjust: 104.7%;
+}
+
+/* "FrancescoVezzi" is 96.28% as wide in Nunito 800 as in Arial Bold */
+@font-face {
+  font-family: "Nunito Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  font-weight: 800;
+  ascent-override: 105.01%;
+  descent-override: 36.67%;
+  line-gap-override: 0%;
+  size-adjust: 96.28%;
+}

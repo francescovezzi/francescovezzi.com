@@ -1,0 +1,372 @@
+---
+// The way to the author, and the sign-off (docs/spec.md §5): a line, the email and the profiles
+// elsewhere, then © with the feed and the source link. A bank of clouds (CloudBank, the header's
+// too) tops it, and the TV stands on a cloud at the right end of the last line, under a few stars.
+// All of that is decoration, hidden from assistive technology, and the footer ships no script.
+import GithubIcon from "@/assets/icons/github.svg";
+import LinkedinIcon from "@/assets/icons/linkedin.svg";
+import MailIcon from "@/assets/icons/mail.svg";
+import CloudBank from "@/components/ui/CloudBank.astro";
+import Star from "@/components/ui/Star.astro";
+import TvMark from "@/components/ui/TvMark.astro";
+import { buildDay } from "@/lib/day";
+import { TV } from "@/lib/mark/tv";
+import { ROUTES, SITE } from "@/site";
+
+const year = buildDay().getUTCFullYear(); // The build year
+
+/** The icon of each profile in `SITE.profiles`, by its label */
+const PROFILE_ICONS = { GitHub: GithubIcon, LinkedIn: LinkedinIcon } as const;
+---
+
+<footer class="footer">
+  <CloudBank edge="top" />
+  <div class="fv-frame inner">
+    <p class="fv-read statement">
+      Questions, ideas, or just want to say hi? I’d love to hear from you.
+    </p>
+    <nav class="contact" aria-label="Contact">
+      <a class="link" href={`mailto:${SITE.email}`}>
+        <MailIcon class="icon" width="18" height="18" aria-hidden="true" />
+        Email
+      </a>
+      <span class="profiles">
+        {SITE.profiles.map(({ label, url }) => {
+          const Icon = PROFILE_ICONS[label];
+          return (
+            <a
+              class="link"
+              href={url}
+              target="_blank"
+              rel="me noopener noreferrer"
+            >
+              <Icon class="icon" width="18" height="18" aria-hidden="true" />
+              {label}
+              <span class="fv-sr-only"> (opens in new tab)</span>
+            </a>
+          );
+        })}
+      </span>
+    </nav>
+    <div class="last">
+      <span class="copyright">
+        © {year} {SITE.name}
+      </span>
+      <span class="dot" aria-hidden="true">
+        ·
+      </span>
+      <a class="quiet" href={ROUTES.feed} type="application/rss+xml">
+        RSS feed
+      </a>
+      <span class="dot" aria-hidden="true">
+        ·
+      </span>
+      <a
+        class="quiet"
+        href={SITE.repo}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open source
+        <span class="smile" aria-hidden="true">
+          :)
+        </span>
+        <span class="fv-sr-only"> (opens in new tab)</span>
+      </a>
+      <div class="stars" aria-hidden="true">
+        <Star />
+        <Star sparkle />
+        <Star />
+        <Star />
+        <Star sparkle class="far" />
+        <Star class="far" />
+        <Star class="far" />
+      </div>
+      <div class="puff" aria-hidden="true">
+        <span class="bump"></span>
+        <span class="bump"></span>
+        <span class="bump"></span>
+        <span class="bump"></span>
+      </div>
+      <div class="signoff">
+        <TvMark size={36} lean={TV.lean} />
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--bg-alt);
+  }
+
+  .inner {
+    position: relative;
+    padding-block: var(--block) 0;
+  }
+
+  /* Its face, size, leading and tone are .fv-read's (global.css) */
+  .statement {
+    max-width: var(--measure-lead);
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  /* One row of three equal links; GitHub and LinkedIn wrap as one unit */
+  .contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-6);
+    align-items: center;
+    margin-top: var(--s-3);
+  }
+
+  .profiles {
+    display: inline-flex;
+    gap: var(--s-6);
+    align-items: center;
+  }
+
+  .link {
+    display: inline-flex;
+    gap: var(--s-2);
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--t-3);
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    transition:
+      color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  .icon {
+    flex: none;
+  }
+
+  /*
+   * The last line: © · RSS feed · Open source :), with the TV standing on a cloud at its right end.
+   * The cloud is --puff wide and hangs --puff-over past the line's edge; the text stops --puff-gap
+   * short of it, so the right padding is the part of the cloud inside the line, and the gap. The TV
+   * and its cloud hang from the line's top, so they stay on the first line if the line wraps. The
+   * stars are in the empty --block gap above the line, at the right.
+   *
+   * The three items need about 480px beside the TV. Under 600px the © takes its own line and the
+   * feed and the source link sit together under it, so nothing wraps around a dot.
+   */
+  .last {
+    --puff: 76px;
+    --puff-over: 14px;
+    --puff-gap: 10px;
+
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--s-3);
+    align-items: center;
+    padding-right: calc(var(--puff) - var(--puff-over) + var(--puff-gap));
+    padding-bottom: var(--s-6);
+    margin-top: var(--block);
+  }
+
+  .copyright {
+    display: inline-flex;
+    flex-basis: 100%;
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--t-4);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .dot {
+    font-size: var(--t-4);
+    color: var(--faint);
+  }
+
+  /* The dot after the © is for the one-line layout; a line of its own has no use for it */
+  .copyright + .dot {
+    display: none;
+  }
+
+  @media (width >= 600px) {
+    .copyright {
+      flex-basis: auto;
+    }
+
+    .copyright + .dot {
+      display: block;
+    }
+  }
+
+  /* The feed and the source link: quiet, grey, clay under a pointer */
+  .quiet {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--hit);
+    font-size: var(--t-4);
+    color: var(--muted);
+    white-space: nowrap;
+    transition:
+      color var(--dur-fast) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  /* A touch of character, in the link's own colour and hidden from a screen reader */
+  .smile {
+    margin-left: 0.3em;
+  }
+
+  @media (hover: hover) {
+    .link:hover,
+    .quiet:hover {
+      color: var(--accent-ink);
+    }
+  }
+
+  .link:active,
+  .quiet:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /*
+   * Seven stars in a box clipped to the gap above the last line, at the right edge, so no text can
+   * enter it at any width or text size: five dots and two four-point sparkles, thinning out and
+   * fading away from the TV. A star is [px from the right, % from the top, size, opacity]. The three
+   * furthest from the TV show from 600px up only, so a phone has four.
+   */
+  .stars {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    width: 232px;
+    max-width: 100%;
+    height: var(--block);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .stars > :nth-child(1) {
+    top: 4%;
+    right: 22px;
+    width: 3px;
+    opacity: 0.75;
+  }
+
+  .stars > :nth-child(2) {
+    top: 18%;
+    right: 58px;
+    width: 9px;
+    opacity: 0.9;
+  }
+
+  .stars > :nth-child(3) {
+    top: 60%;
+    right: 84px;
+    width: 2px;
+    opacity: 0.5;
+  }
+
+  .stars > :nth-child(4) {
+    top: 28%;
+    right: 106px;
+    width: 2px;
+    opacity: 0.55;
+  }
+
+  .stars > :nth-child(5) {
+    top: 46%;
+    right: 146px;
+    width: 6px;
+    opacity: 0.55;
+  }
+
+  .stars > :nth-child(6) {
+    top: 12%;
+    right: 178px;
+    width: 2px;
+    opacity: 0.4;
+  }
+
+  .stars > :nth-child(7) {
+    top: 62%;
+    right: 214px;
+    width: 2px;
+    opacity: 0.3;
+  }
+
+  .far {
+    display: none;
+  }
+
+  @media (width >= 600px) {
+    .far {
+      display: block;
+    }
+  }
+
+  /* The cloud the TV stands on: a flat base and three bumps, in --card */
+  .puff {
+    position: absolute;
+    top: 5px;
+    right: calc(-1 * var(--puff-over));
+    width: var(--puff);
+    height: 22px;
+    pointer-events: none;
+  }
+
+  .bump {
+    position: absolute;
+    background: var(--card);
+  }
+
+  .bump:nth-child(1) {
+    bottom: 0;
+    left: 4px;
+    width: 68px;
+    height: 10px;
+    border-radius: var(--r-full);
+  }
+
+  .bump:nth-child(2) {
+    bottom: 2px;
+    left: 8px;
+    width: 24px;
+    height: 15px;
+    border-radius: var(--r-ellipse);
+  }
+
+  .bump:nth-child(3) {
+    bottom: 2px;
+    left: 22px;
+    width: 34px;
+    height: 20px;
+    border-radius: var(--r-ellipse);
+  }
+
+  .bump:nth-child(4) {
+    bottom: 2px;
+    left: 46px;
+    width: 24px;
+    height: 14px;
+    border-radius: var(--r-ellipse);
+  }
+
+  /* The TV: 36px, leaning at the mark's own angle (the size and the lean are in the markup) */
+  .signoff {
+    position: absolute;
+    top: -27px;
+    right: 6px;
+    pointer-events: none;
+  }
+
+  /* Contact, links and the sign-off are of no use on paper */
+  @media print {
+    .footer {
+      display: none;
+    }
+  }
+</style>

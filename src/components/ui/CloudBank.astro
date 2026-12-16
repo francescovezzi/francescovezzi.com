@@ -1,0 +1,113 @@
+---
+// A bank of clouds along one edge of a --bg-alt band: the footer's top edge and the header's
+// bottom edge, the same seven, one the other's mirror image, so every page opens and closes in the
+// clouds. Decoration, hidden from assistive technology. Its parent is `position: relative`.
+interface Props {
+  /** The edge of the parent the bank sits on: it rises above a `top` edge and hangs below a `bottom` one */
+  edge: "top" | "bottom";
+}
+
+const { edge } = Astro.props;
+---
+
+<div class="clouds" data-edge={edge} aria-hidden="true">
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+  <span class="cloud"></span>
+</div>
+
+<style>
+  /*
+   * Seven half-ellipses on one baseline in the band's own colour, their widths and rises uneven so
+   * it doesn't read as scalloped trim. Each is a full ellipse pushed half under the baseline; the
+   * box clips the rest. The rise follows the width of the window, clamped, so the bank keeps its
+   * proportion; at most 34px, so a bank hanging from the header stays inside --page-top. A cloud
+   * is [left, width, rise]; the box is as tall as the tallest rise (--tallest), so it clips
+   * nothing but the lower halves. The lefts are the top edge's: the bottom edge mirrors them
+   * (100% minus the left and the width), so the two banks are one drawing seen both ways.
+   */
+  .clouds {
+    --tallest: clamp(18.7px, 3.542vw, 34px);
+
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: var(--tallest);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .cloud {
+    position: absolute;
+    left: var(--left);
+    width: var(--width);
+    height: calc(2 * var(--rise));
+    background: var(--bg-alt);
+    border-radius: var(--r-ellipse);
+  }
+
+  .cloud:nth-child(1) {
+    --rise: clamp(12.1px, 2.292vw, 22px);
+    --left: -6%;
+    --width: 30%;
+  }
+
+  .cloud:nth-child(2) {
+    --rise: clamp(16.5px, 3.125vw, 30px);
+    --left: 19%;
+    --width: 14%;
+  }
+
+  .cloud:nth-child(3) {
+    --rise: clamp(8.25px, 1.563vw, 15px);
+    --left: 29%;
+    --width: 20%;
+  }
+
+  .cloud:nth-child(4) {
+    --rise: var(--tallest);
+    --left: 43%;
+    --width: 32%;
+  }
+
+  .cloud:nth-child(5) {
+    --rise: clamp(11px, 2.083vw, 20px);
+    --left: 70%;
+    --width: 12%;
+  }
+
+  .cloud:nth-child(6) {
+    --rise: clamp(14.85px, 2.813vw, 27px);
+    --left: 78%;
+    --width: 16%;
+  }
+
+  .cloud:nth-child(7) {
+    --rise: clamp(9.9px, 1.875vw, 18px);
+    --left: 90%;
+    --width: 20%;
+  }
+
+  .clouds[data-edge="top"] {
+    bottom: 100%;
+  }
+
+  .clouds[data-edge="top"] .cloud {
+    bottom: 0;
+    transform: translateY(50%);
+  }
+
+  .clouds[data-edge="bottom"] {
+    top: 100%;
+  }
+
+  .clouds[data-edge="bottom"] .cloud {
+    top: 0;
+    left: calc(100% - var(--left) - var(--width));
+    transform: translateY(-50%);
+  }
+</style>

@@ -1,0 +1,140 @@
+---
+// The sections of a post as a list of links, for both forms of the TOC (Toc.astro). The whole row is
+// the link, so its target and its ring are the row. toc.ts finds the links by `data-toc-link` and
+// marks the section being read with aria-current.
+import type { HTMLAttributes } from "astro/types";
+import type { TocEntry } from "@/lib/posts";
+
+type Props = HTMLAttributes<"ul"> & {
+  entries: readonly TocEntry[];
+  /** The open disclosure's panel: tinted, with rows of 44px or more padded in from its edges */
+  boxed?: boolean;
+};
+
+const { entries, boxed = false, class: className, ...rest } = Astro.props;
+---
+
+<ul role="list" class:list={["list", { boxed }, className]} {...rest}>
+  {entries.map(({ slug, text }) => (
+    <li class="item">
+      <a class="link" href={`#${slug}`} data-toc-link={slug}>
+        {text}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /*
+   * A type selector, so the margin a page passes through `class` wins whichever stylesheet
+   * Astro links first.
+   */
+  ul {
+    margin: 0;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+  }
+
+  /*
+   * The side column's rows share one padding, so a wrapped row and a one-line row sit evenly: 32px
+   * tall with a mouse or a trackpad, 44px on touch. The column is one step quieter than the prose:
+   * rows in --faint, and the section being read changes hue, not darkness (--accent-ink), so it
+   * never becomes the strongest text beside the column. A hover is deliberate, so it may be louder.
+   */
+  .link {
+    --toc-py: 6px;
+
+    display: flex;
+    flex: 1;
+    padding-block: var(--toc-py);
+    font-size: var(--t-4);
+    line-height: 1.45;
+    color: var(--faint);
+    text-wrap: pretty;
+    transition:
+      color var(--dur-open) ease,
+      opacity var(--dur-press) ease;
+  }
+
+  @media (pointer: coarse) {
+    .link {
+      --toc-py: var(--s-3);
+    }
+  }
+
+  /*
+   * The sticky column clips whatever is outside its padding (Toc): the ring sits as near the
+   * row as that padding allows, so none of it is cut off
+   */
+  .link:focus-visible {
+    outline-offset: calc(var(--s-1) - var(--ring-width));
+  }
+
+  .link[aria-current="location"] {
+    color: var(--accent-ink);
+  }
+
+  /* Forced colours turn the muted and the current tone into one: the current section is underlined instead */
+  @media (forced-colors: active) {
+    .link[aria-current="location"] {
+      text-decoration: underline;
+    }
+  }
+
+  @media (hover: hover) {
+    .link:hover {
+      color: var(--text);
+      transition-duration: var(--dur-press), var(--dur-press);
+    }
+  }
+
+  .link:active {
+    opacity: var(--pressed-opacity);
+  }
+
+  /*
+   * The disclosure's panel: a --bg-alt box at --r-md like a note, with rows of 44px or more in
+   * --muted that a hover lifts to --text. It has no "current" row: it sits above the body, off the
+   * screen while you read. The transparent border is drawn in forced-colours mode, which drops the
+   * tint. The box clips its content while it eases open, so its rows' ring is drawn inside them.
+   */
+  .boxed {
+    gap: 2px;
+    padding: var(--s-2);
+    margin: var(--s-1) 0 var(--s-2);
+    background: var(--bg-alt);
+    border: 1px solid transparent;
+    border-radius: var(--r-md);
+  }
+
+  .boxed .link {
+    align-items: center;
+    min-height: var(--hit);
+    padding: var(--s-1) var(--s-3);
+    color: var(--muted);
+    border-radius: var(--r-sm);
+  }
+
+  .boxed .link:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .boxed .link[aria-current="location"] {
+    color: var(--muted);
+  }
+
+  @media (hover: hover) {
+    .boxed .link:hover {
+      color: var(--text);
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+
+# Posts are the author's text, kept exactly as written
+src/content/
+
+# Frozen posts and feed the golden suite builds from, kept exactly as written
+tests/golden/site/

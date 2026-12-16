@@ -1,0 +1,60 @@
+---
+// "Keep reading" under a post (docs/spec.md §5): the posts to read next, each a title and its
+// excerpt, then the way to all writing. With no other post to suggest, only the way to all writing.
+// The page sets the space around it.
+import type { ComponentProps } from "astro/types";
+import PostColumn from "@/components/posts/PostColumn.astro";
+import PostList from "@/components/posts/PostList.astro";
+import ListHeader from "@/components/ui/ListHeader.astro";
+import PillLink from "@/components/ui/PillLink.astro";
+import type { Post } from "@/lib/posts";
+import { PAGE_IDS, ROUTES } from "@/site";
+
+type Props = Omit<ComponentProps<typeof PostColumn>, "as" | "aria-label"> & {
+  /** The posts to suggest, as relatedPosts chose them */
+  posts: readonly Post[];
+};
+
+const { posts, class: className, ...rest } = Astro.props;
+---
+
+{posts.length > 0 ? (
+  <PostColumn
+    as="section"
+    class:list={["keep", className]}
+    aria-labelledby={PAGE_IDS.keepReading}
+    {...rest}
+  >
+    <ListHeader id={PAGE_IDS.keepReading}>Keep reading</ListHeader>
+    <PostList
+      class="related"
+      posts={posts}
+      headingLevel={3}
+      variant="compact"
+    />
+    <PillLink class="all" href={ROUTES.writing}>
+      All writing
+    </PillLink>
+  </PostColumn>
+) : (
+  <PostColumn class:list={["keep", className]} {...rest}>
+    <PillLink href={ROUTES.writing}>All writing</PillLink>
+  </PostColumn>
+)}
+
+<style>
+  .related {
+    margin-top: var(--s-6);
+  }
+
+  .all {
+    margin-top: var(--s-9);
+  }
+
+  /* What to read next is of no use on paper */
+  @media print {
+    .keep {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+// A 44px square button around an icon. What it is (an inline-flex, borderless, pointer button)
+// and its colours and states come from .fv-btn (global.css), which code blocks share; only its
+// size, centring and radius are set here.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = Omit<HTMLAttributes<"button">, "type" | "aria-label" | "title"> & {
+  /** The accessible name, also shown as a tooltip */
+  label: string;
+};
+
+const { label, class: className, ...rest } = Astro.props;
+---
+
+<button
+  class:list={["fv-btn", "icon-button", className]}
+  {...rest}
+  aria-label={label}
+  title={label}
+  type="button"
+>
+  <slot />
+</button>
+
+<style>
+  .icon-button {
+    justify-content: center;
+    width: var(--hit);
+    height: var(--hit);
+    padding: 0;
+    border-radius: var(--r-md);
+  }
+</style>

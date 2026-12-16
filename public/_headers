@@ -1,0 +1,35 @@
+# Response headers for Cloudflare Workers static assets.
+# Docs: https://developers.cloudflare.com/workers/static-assets/headers/
+# The tests read the values they expect from this file. tests/content/headers.spec.ts holds what
+# it must keep (the CSP, HSTS, caching): loosening one is a deliberate edit there.
+# Rules: max 100, max 2000 chars per line. A header set by two matching rules
+# gets both values comma-joined, so set each header in exactly one rule, or detach
+# the earlier value with "!" first (see /_astro/* below).
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
+  Strict-Transport-Security: max-age=63072000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), clipboard-read=(), cross-origin-isolated=(), display-capture=(), encrypted-media=(), fullscreen=(), gamepad=(), geolocation=(), gyroscope=(), hid=(), idle-detection=(), keyboard-map=(), magnetometer=(), microphone=(), midi=(), payment=(), picture-in-picture=(), publickey-credentials-get=(), screen-wake-lock=(), serial=(), sync-xhr=(), unload=(), usb=(), web-share=(), xr-spatial-tracking=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Permitted-Cross-Domain-Policies: none
+
+# Astro fingerprints everything in /_astro/ (hash in the file name),
+# so a URL's content never changes and browsers may cache it for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The feed's cover images are JPEGs in /_astro/: a feed reader that loads them into a page on
+# another origin needs them embeddable. Scripts, styles and fonts stay same-origin. "!" detaches
+# the same-origin value set above, so each header still has one value.
+/_astro/*.jpg
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+
+# Keep preview URLs (preview_urls: true) out of search engines.
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex

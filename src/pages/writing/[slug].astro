@@ -1,0 +1,119 @@
+---
+import { render } from "astro:content";
+import KeepReading from "@/components/posts/KeepReading.astro";
+import PostBody from "@/components/posts/PostBody.astro";
+import PostColumn from "@/components/posts/PostColumn.astro";
+import PostCover from "@/components/posts/PostCover.astro";
+import PostMeta from "@/components/posts/PostMeta.astro";
+import Toc from "@/components/posts/Toc.astro";
+import PageTitle from "@/components/ui/PageTitle.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { getPosts, postTagLabels } from "@/lib/collection";
+import { isoDateTime } from "@/lib/day";
+import { coverCropUrls } from "@/lib/images";
+import { postCard } from "@/lib/og/card";
+import { ogImage } from "@/lib/og/image";
+import {
+  lastChanged,
+  postPath,
+  relatedPosts,
+  tocEntries,
+  type Post,
+} from "@/lib/posts";
+import { blogPostingSchema, documentTitle } from "@/lib/seo";
+
+interface Props {
+  post: Post;
+  /** Every post, for "Keep reading" */
+  posts: Post[];
+}
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, posts },
+  }));
+}
+
+const { post, posts } = Astro.props;
+const { title, excerpt, date, cover } = post.data;
+const { Content, headings } = await render(post);
+const toc = tocEntries(post, headings);
+// With nothing for the side track, the post centres from 1024px (docs/spec.md §6)
+const centered = toc.length === 0;
+const related = relatedPosts(post, posts);
+const image = ogImage(postCard(post));
+// The dates the head repeats
+const published = isoDateTime(date);
+const modified = isoDateTime(lastChanged(post));
+// The crops of the cover, then the social card, which every post has
+const images = [...(cover ? await coverCropUrls(cover.src) : []), image.url];
+const tags = postTagLabels(post);
+---
+
+<BaseLayout
+  title={documentTitle(title)}
+  description={excerpt}
+  active="post"
+  openGraph={{
+    type: "article",
+    image,
+    publishedTime: published,
+    modifiedTime: modified,
+    tags,
+  }}
+  structuredData={blogPostingSchema({
+    title,
+    description: excerpt,
+    published,
+    modified,
+    path: postPath(post),
+    images,
+    keywords: tags,
+  })}
+>
+  <article>
+    <PostColumn as="header" class="top" centered={centered}>
+      <PageTitle lead={excerpt} centered={centered}>
+        {title}
+      </PageTitle>
+      <PostMeta class="dateline" post={post} centered={centered} />
+      {toc.length > 0 && (
+        <Toc class="outline" variant="disclosure" entries={toc} />
+      )}
+    </PostColumn>
+
+    {cover && <PostCover class="cover" cover={cover} />}
+
+    <PostBody class="body" toc={toc} centered={centered}>
+      <Content />
+    </PostBody>
+  </article>
+
+  <KeepReading class="after" posts={related} centered={centered} />
+</BaseLayout>
+
+<style>
+  /* The page owns the space between its blocks */
+  .top {
+    padding-block: var(--page-top) 0;
+  }
+
+  .dateline {
+    margin-top: var(--s-6);
+  }
+
+  .outline {
+    margin-top: var(--s-4);
+  }
+
+  .cover,
+  .body {
+    padding-block: var(--block) 0;
+  }
+
+  .after {
+    padding-block: var(--page-top) var(--page-bottom);
+  }
+</style>
