@@ -27,11 +27,8 @@ export const SITE = {
     { label: "GitHub", url: "https://github.com/francescovezzi" },
     { label: "LinkedIn", url: "https://www.linkedin.com/in/francescovezzi/" },
   ],
-  /**
-   * Where the footer's "Open source :)" goes: the GitHub profile until the site's repository is
-   * public, then the repository itself.
-   */
-  repo: "https://github.com/francescovezzi",
+  /** Where the footer's "Open source :)" goes: the site's repository. */
+  repo: "https://github.com/francescovezzi/francescovezzi.com",
   /**
    * Research profiles: the Person `sameAs` only, not the footer, which is how a visitor reaches the
    * author (docs/decisions.md). About links the paper itself. No link check opens these: lychee

@@ -12,9 +12,6 @@ exclude = [
   '^https://(www\.)?researchgate\.net',
   # Google Scholar answers 403 to GitHub's runners (shared cloud IPs), where the Links workflow runs
   '^https?://scholar\.google\.[a-z.]+([/?#]|$)',
-  # Own repo (the README's workflow badges): private for now, so GitHub answers 404 to anyone
-  # signed out. Remove this once the repo is public.
-  '^https://github\.com/francescovezzi/francescovezzi\.com(\.git)?([/?#]|$)',
 ]
 # Retries a 429, a timeout and a dropped connection. Any other status fails at once, so the
 # Links workflow checks again a few minutes later when a check fails, rather than accepting a 5xx.

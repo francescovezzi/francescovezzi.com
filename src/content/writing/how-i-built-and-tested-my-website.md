@@ -1,7 +1,7 @@
 ---
 title: "How I built and tested my website"
 date: 2026-12-10
-updated: 2026-12-16
+updated: 2026-12-17
 tags: ["software-engineering", "web"]
 excerpt: "How I built my website as a non-frontend engineer."
 toc: true
@@ -35,7 +35,7 @@ I did it in three steps: set up the codebase -> hand prototype to an agent -> ke
 
 ### Setting up the codebase
 
-First of all I created a local codebase where the agent can safely operate inside. I followed sound engineering best practices: a Docker container for dependencies and sandboxing, Astro, and basic CI tools such as a linter, formatter, type-checker, link-checker and Playwright.
+First of all I created a local codebase where the agent can safely operate inside. I followed sound engineering best practices: a Docker container for dependencies and sandboxing, Astro, and basic CI tools such as a linter, formatter, type-checker, link-checker, gitleaks and Playwright.
 
 Once a minimal *hello, world!* skeleton was in place, it was time to actually implement the prototype code.
 
@@ -87,10 +87,9 @@ I am a solo developer, so I don't really need a super strict system (even if I l
 
 The full CI also runs weekly, to catch environment drift (fresh images and no cache).
 
-## What's next
+### Open source
 
-- **Images and video.** There is no place for them yet, whether in a post or, for example, on the home page. Making room means a small redesign, plus new golden screenshots and tests.
-- **Self-hosting.** Because I like owning and controlling the stack, and I would learn something new. This site alone doesn't justify it yet.
+If you want to see all of this in the actual code, [this site is open source](https://github.com/francescovezzi/francescovezzi.com), and I wrote about [why](/writing/this-website-is-open-source/).
 
 ## Websites that inspired me
 

@@ -1,6 +1,7 @@
 ---
 title: "Why I built my website"
 date: 2026-10-31
+updated: 2026-12-17
 tags: ["personal", "web"]
 excerpt: "Why I decided to build my own website and why I think it still matters."
 ---
@@ -21,7 +22,7 @@ Since I left university (maybe even high school), I've barely written anything, 
 
 ## I like building software
 
-I love side projects, and this website is now one of them. It was also a good excuse to try coding agents in an area I'm not very familiar with: frontend development. A nice way to train lateral thinking, too. I wrote about [how I built and tested it](/writing/how-i-built-and-tested-my-website/).
+I love side projects, and this website is now one of them. It was also a good excuse to try coding agents in an area I'm not very familiar with: frontend development. A nice way to train lateral thinking, too. I wrote about [how I built and tested it](/writing/how-i-built-and-tested-my-website/). And I decided to go [open source](/writing/this-website-is-open-source/) too.
 
 ## Keeping it alive
 
