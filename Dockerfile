@@ -31,10 +31,11 @@ RUN gitleaks version
 
 # Useful for LLM agents.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git jq \
+    && apt-get install -y --no-install-recommends git jq gh \
     && rm -rf /var/lib/apt/lists/* \
     && git --version \
-    && jq --version
+    && jq --version \
+    && gh --version
 
 # dev user
 ARG UID=1000
