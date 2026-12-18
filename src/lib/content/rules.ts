@@ -212,7 +212,7 @@ export class ContentError extends Error {
     super(
       `The posts have ${problems.length === 1 ? "a problem" : `${problems.length} problems`}:\n\n` +
         problems.map((problem) => `  - ${problem}`).join("\n") +
-        "\n\nSee .claude/rules/content.md for what posts can use.",
+        "\n\nSee docs/spec.md §4 for what posts can use.",
     );
     this.name = "ContentError";
   }

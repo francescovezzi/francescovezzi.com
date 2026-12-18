@@ -16,6 +16,6 @@ export function markdownError(
     .filter((part) => part !== undefined)
     .join(":");
   return new Error(
-    `${where && `${where}: `}${problem}. See .claude/rules/content.md for what posts can use.`,
+    `${where && `${where}: `}${problem}. See docs/spec.md §4 for what posts can use.`,
   );
 }

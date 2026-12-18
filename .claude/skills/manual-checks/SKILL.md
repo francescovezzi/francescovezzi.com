@@ -9,7 +9,7 @@ What each check is for, when it is due and what passing means: **`docs/testing.m
 
 Run only when asked. Report what you saw and say which rows of the table fail; don't change the site, the docs' thresholds or the CSP to make a result pass. Nothing here goes into `pnpm verify`, CI or a hook.
 
-Keep every output file in the session scratchpad directory (`$OUT` below), never in the repo.
+Set `OUT` to the session scratchpad directory and keep every output file there, never in the repo.
 
 ## 1. Pick the target
 
@@ -51,8 +51,8 @@ console.log("failed:", [...ids].filter((id) => r.audits[id].score !== null && r.
 ' "$OUT/<page>.json"
 ```
 
-- **Expected**: `performance=100 accessibility=100 best-practices=100 seo=92`, failed: `robots-txt` and nothing else. The CSP blocks Lighthouse's read of `robots.txt` (`docs/decisions.md`, "No `connect-src`"); `Fetch of robots.txt failed … CSP violation` in `audits["robots-txt"].explanation` confirms it.
-- **A real finding**: any other failed audit, a score under 100 for the other three, or a vital outside the table's range. Name the audit and read its `details` before reporting; for performance, look at `largest-contentful-paint-element` and `layout-shifts`.
+- **Expected**: the scores and vitals of the table's Lighthouse and web vitals rows, with `robots-txt` the only failed audit. The CSP blocks Lighthouse's read of `robots.txt` (`docs/decisions.md`, "No `connect-src`"); `Fetch of robots.txt failed … CSP violation` in `audits["robots-txt"].explanation` confirms it.
+- **A real finding**: any other failed audit, a score or a vital outside the table. Name the audit and read its `details` before reporting; for performance, look at `largest-contentful-paint-element` and `layout-shifts`.
 - Lab numbers wobble by a few percent between runs. Run a page again before reporting a miss that is close to a threshold.
 
 ## 3. Rich results and structured data
@@ -81,7 +81,7 @@ Google's Rich Results Test and `validator.schema.org` have no API, so a person r
 
 `/rss.xml` goes to the W3C Feed Validator as SOAP, which `curl` can read.
 
-- **Live** (once the feed is deployed):
+- **Live**:
 
   ```bash
   curl -s "https://validator.w3.org/feed/check.cgi?url=https%3A%2F%2Ffrancescovezzi.com%2Frss.xml&output=soap12" \
@@ -97,7 +97,7 @@ Google's Rich Results Test and `validator.schema.org` have no API, so a person r
 
   The one warning `SelfDoesntMatchLocation` is expected here, because the feed names its live address. Any other warning, and any error, is a finding.
 
-An HTTP error from the validator in the live form usually means the feed is not at that address yet (check it with `curl -sI`), not that the feed is invalid.
+An HTTP error from the validator on the live form means the validator or the address failed (check it with `curl -sI`), not that the feed is invalid.
 
 ## 5. Report
 

@@ -26,7 +26,7 @@ const limited = (name: string, max: number, why: string) =>
     });
 
 /**
- * The frontmatter of a post (docs/spec.md §4, .claude/rules/content.md). `image` is Astro's schema
+ * The frontmatter of a post (docs/spec.md §4). `image` is Astro's schema
  * helper for an image file, passed in so the schema runs in a test without Astro. At this point
  * the image is only a file name: what it looks like (its size) is checked with the other post
  * rules, once Astro has read the file (content/rules.ts).
