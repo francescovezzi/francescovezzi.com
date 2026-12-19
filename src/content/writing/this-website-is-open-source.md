@@ -50,6 +50,6 @@ Visibility is also part of [why I wanted a website](/writing/why-i-built-my-webs
 
 I invite you to start with the [README](https://github.com/francescovezzi/francescovezzi.com/blob/main/README.md) as the entry point of the project.
 
-The code is MIT, so take it freely. My posts, my portrait, my name and the TV mark are not part of that: I reserved them mostly so that nobody can pass themselves off as me, or pass my writing off as theirs. I hope my posts inspire and help you without being copied 1\:1. The README lists what to replace if you make your own.
+The code is [MIT licensed](https://github.com/francescovezzi/francescovezzi.com/blob/main/LICENSE), so take it freely. My posts, my portrait, my name and the TV mark are not part of that. I reserved all rights to them, mostly so that nobody can pass themselves off as me, or pass my writing off as theirs. I hope my posts and my frontend, harness and CI design help and inspire you. The README lists what to replace if you make your own.
 
 Spotted a problem? [Open an issue](https://github.com/francescovezzi/francescovezzi.com/issues). Want something different? [Fork it](https://github.com/francescovezzi/francescovezzi.com/fork).
