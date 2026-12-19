@@ -168,6 +168,16 @@ const UNDESIGNED: [name: string, markdown: string, error: string][] = [
     "[home](//francescovezzi.com/writing/)",
     "test.md:1:1: Link to the site's own pages",
   ],
+  [
+    "a link to another site in a heading",
+    "## The [docs](https://example.com/)",
+    "test.md:1:8: a link to another site in a heading isn't designed",
+  ],
+  [
+    "a link to another site in bold in a heading",
+    "## A section\n\n### The **[docs](https://example.com/)**",
+    "test.md:3:11: a link to another site in a heading isn't designed",
+  ],
 ];
 
 test.describe("undesigned Markdown fails the build", () => {
@@ -191,5 +201,11 @@ test.describe("headings and links in a post", () => {
     const markdown =
       "[a](/about/) [b](/writing/some-post/#part) [c](https://example.com/x) [d](mailto:me@example.com) [e](https://notfrancescovezzi.com)";
     await expect(render(markdown)).resolves.toBeDefined();
+  });
+
+  test("a heading may link to the site's own page", async () => {
+    await expect(
+      render("## Back to [writing](/writing/)"),
+    ).resolves.toBeDefined();
   });
 });

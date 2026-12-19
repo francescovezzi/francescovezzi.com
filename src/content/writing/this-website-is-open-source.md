@@ -11,7 +11,7 @@ This website is open source and you can check out its code on [GitHub](https://g
 
 I can think of three main reasons why I decided to open-source my website:
 - I believe in open source
-- I want to give back
+- I want to give back what I took from open source
 - I want visibility and credibility
 
 ## Why I believe in open source

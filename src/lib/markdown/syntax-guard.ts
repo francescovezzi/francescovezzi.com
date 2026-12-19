@@ -6,6 +6,7 @@ import {
 import { SITE } from "../../site";
 import { isDesignedCodeMeta } from "./code";
 import { markdownError } from "./errors";
+import { hasHost } from "./links";
 
 const OWN_HOST = new URL(SITE.url).hostname;
 
@@ -26,7 +27,7 @@ function fail(
 
 /** Whether a link goes to this site by its full address, which should be root-relative */
 function isOwnSiteLink(url: string): boolean {
-  if (!/^(?:https?:)?\/\//i.test(url)) return false;
+  if (!hasHost(url)) return false;
   try {
     return new URL(url, SITE.url).hostname.replace(/^www\./, "") === OWN_HOST;
   } catch {

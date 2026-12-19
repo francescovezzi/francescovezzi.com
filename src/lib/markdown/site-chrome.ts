@@ -4,9 +4,13 @@ import { markdownError } from "./errors";
 import { h, text, type Element } from "./hast";
 import { PAGE_IDS } from "../../site";
 import { icon } from "./icons";
+import { hasHost } from "./links";
 
 /** Ids the page shell and the post page give their own elements (docs/spec.md §4) */
 const RESERVED_IDS: ReadonlySet<string> = new Set(Object.values(PAGE_IDS));
+
+/** The section headings a post may have: the guard refuses `#` and anything below `###` */
+const SECTION_HEADINGS = ["h2", "h3"];
 
 /**
  * The site's markup around the post body (docs/spec.md §4): a copy-link button
@@ -19,14 +23,12 @@ export const siteChrome = defineHastPlugin({
   name: "fv-site-chrome",
   options: { position: true },
   element: [
-    { filter: ["h2", "h3"], visit: linkSectionHeading },
+    { filter: SECTION_HEADINGS, visit: linkSectionHeading },
     { filter: ["pre"], visit: frameCodeBlock },
     {
       // The author's links only: Sätteri doesn't visit what a visitor adds, like a heading's link
       filter: ["a"],
-      visit(link, ctx) {
-        ctx.setProperty(link, "className", ["fv-link"]);
-      },
+      visit: styleAuthorLink,
     },
     {
       // list-style: none makes Safari drop a list's semantics; the role restores them
@@ -37,6 +39,38 @@ export const siteChrome = defineHastPlugin({
     },
   ],
 });
+
+/**
+ * The class that draws an author's link. A link to another site (an address that names a host)
+ * also opens in a new tab and says so, as `ExternalLink` does (docs/spec.md §5).
+ */
+function styleAuthorLink(link: Element, ctx: HastVisitorContext) {
+  ctx.setProperty(link, "className", ["fv-link"]);
+  const { href } = link.properties;
+  if (typeof href !== "string" || !hasHost(href)) return;
+
+  if (insideHeading(link, ctx)) {
+    throw markdownError(
+      ctx.fileURL,
+      link.position,
+      `a link to another site in a heading isn't designed: the heading's text is also its "On this page" entry. Put the link in the paragraph below`,
+    );
+  }
+  ctx.setProperty(link, "target", "_blank");
+  ctx.setProperty(link, "rel", ["noopener", "noreferrer"]);
+  ctx.appendChild(
+    link,
+    h("span", { className: ["fv-sr-only"] }, [text(" (opens in new tab)")]),
+  );
+}
+
+/** Whether a section heading holds the node, however deep (`## A **[link](…)**`) */
+function insideHeading(node: Element, ctx: HastVisitorContext): boolean {
+  for (let up = ctx.parent(node); up?.type === "element"; up = ctx.parent(up)) {
+    if (SECTION_HEADINGS.includes(up.tagName)) return true;
+  }
+  return false;
+}
 
 /** Wraps a section heading with the button that copies its link */
 function linkSectionHeading(heading: Element, ctx: HastVisitorContext) {

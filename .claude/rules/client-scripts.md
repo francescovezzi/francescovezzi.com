@@ -16,5 +16,5 @@ Reference: docs/spec.md §6. The behaviour is checked by `tests/e2e/browsers/` (
 - theme.js stays plain browser JS without imports (with `// @ts-check` and JSDoc types). BaseHead loads it through a `?url` import as a render-blocking classic script, first in `<head>`. It owns `<html data-theme>` and the only `<meta name="theme-color">`; `window.FVTheme` is typed in `src/env.d.ts`.
 - Icon-only buttons use `IconButton.astro`, which requires a `label` and renders `type="button"`.
 - Copy with `copyText` and report with `showCopyResult` (`src/scripts/clipboard.ts`), into the `role="status"` region that is in the HTML from the start (states and texts in docs/spec.md §6).
-- A link to another site opens in a new tab with `rel="noopener noreferrer"` and a visually hidden "(opens in new tab)". In running text use `ExternalLink.astro`, which holds all three.
+- A link to another site opens in a new tab with `rel="noopener noreferrer"` and a visually hidden "(opens in new tab)". In running text use `ExternalLink.astro`, which holds all three; in a post's Markdown the pipeline adds them (`src/lib/markdown/site-chrome.ts`).
 - Route paths and the ids the page owns come from `src/site.ts` (`ROUTES`, `PAGE_IDS`), not literals.
