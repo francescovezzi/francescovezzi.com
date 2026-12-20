@@ -7,11 +7,10 @@ import type { OgCard } from "./card";
 import { FONT_FAMILIES, fontStack } from "./fonts";
 
 /*
- * How a card looks (docs/spec.md §7), as the element tree Satori lays out. The look is the
- * design's "Link previews" (the design export, which this repo doesn't keep); every number below
- * is from it, and docs/decisions.md says where the drawing still differs from it by 1px. The card
- * is a night scene: stars, the rim of a planet, the TV mark peeking in at the top right, the
- * wordmark and the title.
+ * How a card looks (docs/spec.md §7), as the element tree Satori lays out. The card is a night
+ * scene: stars, the rim of a planet, the TV mark peeking in at the top right, the wordmark and
+ * the title. The golden images in `tests/golden/__screenshots__/og/` hold how it draws, and
+ * docs/decisions.md says why no number below is bent to match another renderer.
  *
  * No domain text on a card, since every platform prints it. Every text node sets its
  * `lineHeight`: `normal` comes from the font's metrics and differs between Satori and a browser.

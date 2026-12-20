@@ -1,14 +1,7 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*"],
-  // design.local is the git-ignored design export: not this project's code
-  "exclude": [
-    "dist",
-    "dist-golden",
-    "playwright-report",
-    "test-results",
-    "design.local"
-  ],
+  "exclude": ["dist", "dist-golden", "playwright-report", "test-results"],
   "compilerOptions": {
     // `@/…` imports resolve to `src/…` (Astro and Vite read this mapping too)
     "paths": { "@/*": ["./src/*"] }

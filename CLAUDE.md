@@ -63,6 +63,7 @@ docs/             spec.md, testing.md, decisions.md
 | `pnpm test:published`     | Needs the network: the live sitemap's addresses are all pages or redirects (the pre-push hook, and CI on pull requests)                                    |
 | `pnpm test:prod`          | Smoke tests against the live site, without `dist/`                                                                                                         |
 
+- Quick loop, no build: `pnpm check` (about 6 s; `pnpm lint`, `pnpm typecheck` and `pnpm format` run one part of it) and `pnpm test:unit` (about 2 s). `test:e2e`, `test:golden` and `verify` build first; the whole of `pnpm verify` takes under a minute in the dev container, so run it as the last step, not in the background.
 - One spec in one browser: `pnpm build && pnpm exec playwright test tests/e2e/<file> --project=chromium`. Which browsers a spec runs in is set by its folder (docs/testing.md, Which browsers).
 - See a report: `pnpm exec playwright show-report playwright-report/golden --host 0.0.0.0` (http://localhost:9323).
 - A hook formats every file you edit with Prettier.
@@ -75,10 +76,9 @@ docs/             spec.md, testing.md, decisions.md
 - Internal links and asset URLs are root-relative (`/writing/`), because the 404 page renders at any depth.
 - Site constants (name, URL, email, social links, job title, routes) live in `src/site.ts`.
 - A published post's slug never changes without a redirect in `public/_redirects` (docs/testing.md).
-- **Tests test the site, not the code.** A test does what a visitor does on the built site (open, click, press keys, resize) and checks what they see, or checks the message the author reads when the build refuses a post. No tests of helpers or internal logic for their own sake: a unit test is fine only as the many-cases sibling of such a feature, asserting the visible result. No test imports the site's logic to compute what to expect (constants like `SITE` are fine). Before adding a test, say what a visitor would see broken without it; a bug starts as a test that reproduces it on the page (docs/testing.md).
-- Tests outside `tests/golden` never name a post: they derive what they expect from the built site. A test that needs a known post uses the frozen fixtures.
+- **Tests test the site, not the code.** A test does what a visitor does on the built site (open, click, press keys, resize) and checks what they see, or checks the message the author reads when the build refuses a post. Before adding one, say what a visitor would see broken without it; a bug starts as a test that reproduces it on the page. The rules for writing tests (what a unit test may check, never naming a post outside `tests/golden`, what to do when a refactor breaks one) are in `.claude/rules/tests.md` and `docs/testing.md`.
 - Never weaken lint rules, types, tests or the CSP to make something pass. If a check blocks the change, stop and ask.
-- No new dependencies without asking. Approved: `satteri` (pinned to the version `@astrojs/markdown-satteri` resolves), `@fontsource/google-sans`, `@fontsource/jetbrains-mono`, `@fontsource/lora` and `@fontsource/nunito` (the design's fonts: reading and interface text, code, titles, and the wordmark and the “fv” of the TV mark), `satori` (pinned exactly, at 0.63.2: Astro doesn't use it) and `sharp` (pinned to the version Astro resolves), for the link-preview cards. pnpm installs only versions at least 7 days old.
+- No new dependencies without asking. Approved: `satteri` (pinned to the version `@astrojs/markdown-satteri` resolves), `@fontsource/google-sans`, `@fontsource/jetbrains-mono`, `@fontsource/lora` and `@fontsource/nunito` (the design's fonts: reading and interface text, code, titles, and the wordmark and the “fv” of the TV mark), `satori` (pinned exactly in `package.json`: Astro doesn't use it) and `sharp` (pinned to the version Astro resolves), for the link-preview cards. pnpm installs only versions at least 7 days old.
 
 ## Git and deploy
 

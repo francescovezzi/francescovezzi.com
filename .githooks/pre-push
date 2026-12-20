@@ -2,7 +2,8 @@
 # Pushing to main deploys to production, so run the full quality gate first, then check that no
 # address the live site publishes is lost (test:published compares the live sitemap with the build
 # verify just made; it needs the live site to be up).
-# Emergency bypass: git push --no-verify
+# Emergency bypass, for the author only (an agent never uses it: CLAUDE.md, and settings.json denies
+# it): git push --no-verify
 set -e
 
 # Git checks nothing out for this hook: the checks below build and read the files on disk, not the

@@ -1,6 +1,8 @@
 ---
 paths:
-  - "src/lib/**"
+  - "src/lib/markdown/**"
+  - "src/lib/content/**"
+  - "src/lib/{collection,posts,tags,day}.ts"
   - "src/content.config.ts"
   - "src/pages/rss.xml.ts"
   - "astro.config.*"

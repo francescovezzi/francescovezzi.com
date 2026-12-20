@@ -1,5 +1,22 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Bash(*wrangler deploy*)",
+      "Bash(*wrangler publish*)",
+      "Bash(git *--no-verify*)",
+      "Bash(pkill*)",
+      "Bash(killall*)"
+    ],
+    "ask": [
+      "Bash(git push*)",
+      "Edit(/eslint.config.js)",
+      "Edit(/stylelint.config.js)",
+      "Edit(/tsconfig.json)",
+      "Edit(/public/_headers)",
+      "Edit(/tests/content/headers.spec.ts)"
+    ]
+  },
   "hooks": {
     "PostToolUse": [
       {
