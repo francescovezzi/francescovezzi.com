@@ -8,8 +8,9 @@ import { sitePages } from "../shared/pages";
  * description and social head each page is held to exactly (head.spec.ts): it answers with the
  * right status and no redirect, has one h1, keeps browser translation off, carries the build
  * marker the deploy check waits for, tells feed readers where the feed is, draws no empty list and
- * has a title and a description that fit a search result (docs/decisions.md). The post pages are
- * one template: the golden suite checks them.
+ * has a title and a description that fit a search result (docs/decisions.md, "A title is at most
+ * 42 characters and an excerpt at most 160"). The post pages are one template: the golden suite
+ * checks them.
  */
 
 for (const { path, status } of sitePages()) {

@@ -6,8 +6,8 @@ import { redirectFileProblems } from "./redirects";
 
 /*
  * Checks the `_redirects` file of the site just built, so a bad rule fails `astro build` like a
- * bad post does (docs/decisions.md): Cloudflare deploys with that command alone. Imported by
- * astro.config.ts, so it uses relative imports.
+ * bad post does (docs/decisions.md, "Published addresses never stop working"): Cloudflare deploys
+ * with that command alone. Imported by astro.config.ts, so it uses relative imports.
  */
 
 /** Whether a built site serves something at a path: a page (with or without its trailing slash) or a file */

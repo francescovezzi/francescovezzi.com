@@ -7,8 +7,9 @@ const TITLE_SUFFIX = documentTitle("").length;
 
 /**
  * The longest title a post may have: the page `<title>` is the post's title and the site name,
- * and search results cut it at SEARCH_RESULT.title characters (docs/decisions.md). The excerpt
- * is the meta description, so its limit is SEARCH_RESULT.description.
+ * and search results cut it at SEARCH_RESULT.title characters (docs/decisions.md, "A title is at
+ * most 42 characters and an excerpt at most 160"). The excerpt is the meta description, so its
+ * limit is SEARCH_RESULT.description.
  */
 export const TITLE_MAX = SEARCH_RESULT.title - TITLE_SUFFIX;
 

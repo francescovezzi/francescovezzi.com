@@ -10,7 +10,8 @@ import { FONT_FAMILIES, fontStack } from "./fonts";
  * How a card looks (docs/spec.md §7), as the element tree Satori lays out. The card is a night
  * scene: stars, the rim of a planet, the TV mark peeking in at the top right, the wordmark and
  * the title. The golden images in `tests/golden/__screenshots__/og/` hold how it draws, and
- * docs/decisions.md says why no number below is bent to match another renderer.
+ * docs/decisions.md ("The card's wordmark is the header's, and the layout is left alone") says
+ * why no number below is bent to match another renderer.
  *
  * No domain text on a card, since every platform prints it. Every text node sets its
  * `lineHeight`: `normal` comes from the font's metrics and differs between Satori and a browser.

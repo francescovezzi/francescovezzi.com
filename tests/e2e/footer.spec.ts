@@ -103,10 +103,11 @@ test("on a phone the © has its own line, and from 600px the footer's last line 
   expect(wide.source, "and so does Open source").toBeCloseTo(wide.copyright, 0);
 });
 
-// The © year is the year the site was built (docs/spec.md §6, docs/decisions.md). Only the golden
-// build pins it; the real build follows the clock, so it can't be stuck on a year (or on 1980, as
-// a build that inherited SOURCE_DATE_EPOCH would print). The year is compared with the day dist/
-// was written, not today's, so a run after midnight on 1 January still passes.
+// The © year is the year the site was built (docs/spec.md §6; docs/decisions.md, "The golden build
+// is pinned to one date"). Only the golden build pins it; the real build follows the clock, so it
+// can't be stuck on a year (or on 1980, as a build that inherited SOURCE_DATE_EPOCH would print).
+// The year is compared with the day dist/ was written, not today's, so a run after midnight on
+// 1 January still passes.
 test("the footer prints the year the site was built", async ({ page }) => {
   const built = statSync(join(DIST, "index.html")).mtime.getUTCFullYear();
   await expect(page.getByRole("contentinfo")).toContainText(

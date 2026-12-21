@@ -90,8 +90,8 @@
 
   /*
    * Both headings are Lora 600, so the pair stays level: the `###` can't outrank the `##` and, in
-   * another face, can't be taken for bold (docs/decisions.md). 600 is PostBody's own face; the
-   * page's title stays 500.
+   * another face, can't be taken for bold (docs/decisions.md, "The `##` and the `###` are both
+   * Lora 600"). 600 is PostBody's own face; the page's title stays 500.
    */
   .fv-h2,
   .fv-h3 {

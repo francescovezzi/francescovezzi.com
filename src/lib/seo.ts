@@ -3,7 +3,8 @@ import { ENTITY_IDS, ROUTES, SITE } from "@/site";
 /**
  * How much of a page search results show before they cut it with "…": about 600px of title, which
  * is roughly 60 characters, and 155 to 160 of description. The limits on a post's title and
- * excerpt come from these (docs/decisions.md).
+ * excerpt come from these (docs/decisions.md, "A title is at most 42 characters and an excerpt at
+ * most 160").
  */
 export const SEARCH_RESULT = { title: 60, description: 160 } as const;
 

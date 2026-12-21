@@ -31,9 +31,9 @@ export const SITE = {
   repo: "https://github.com/francescovezzi/francescovezzi.com",
   /**
    * Research profiles: the Person `sameAs` only, not the footer, which is how a visitor reaches the
-   * author (docs/decisions.md). About links the paper itself. No link check opens these: lychee
-   * skips the JSON-LD, and lychee.toml excludes both sites. Open one by hand when you add or
-   * change it.
+   * author (docs/decisions.md, "Google Scholar and ResearchGate are in `sameAs`, not the footer").
+   * About links the paper itself. No link check opens these: lychee skips the JSON-LD, and
+   * lychee.toml excludes both sites. Open one by hand when you add or change it.
    */
   researchProfiles: [
     {
