@@ -1,6 +1,6 @@
 ---
 name: manual-checks
-description: Run francescovezzi.com's by-hand release checks and report the results: Lighthouse (mobile) and lab web vitals on Home, About and a post, the JSON-LD for Google's Rich Results Test and the schema validator, and the W3C Feed Validator on /rss.xml. Use when asked to run the manual checks, a Lighthouse or web vitals audit, a rich results or structured-data check, a feed validation, or to check a release. They need the network and are never part of pnpm verify, CI or a hook.
+description: By-hand release checks for francescovezzi.com, reported and not fixed: Lighthouse (mobile) and lab web vitals on Home, About and a post, the JSON-LD for the Rich Results Test and schema validator, and the W3C validator on /rss.xml. Use when asked for the manual checks, a Lighthouse, structured-data or feed audit, or a release check. Needs the network; never part of verify, CI or a hook.
 ---
 
 # Manual checks
@@ -17,7 +17,7 @@ Set `OUT` to the session scratchpad directory and keep every output file there, 
 
 1. `pnpm build`.
 2. `pnpm preview > "$OUT/preview.log" 2>&1 &` (wrangler on :4323, with the production headers). Wait until `curl -s -o /dev/null -w "%{http_code}" http://localhost:4323/` prints `200`.
-3. When done, stop it by PID: find them with `ps aux | grep -E "[w]rangler|[w]orkerd"` and `kill` those. Never `pkill -f wrangler`: it matches your own shell. Never touch the dev server on :4321 (`astro dev`), which is the container's main process.
+3. When done, stop it by PID: find them with `ps aux | grep -E "[w]rangler|[w]orkerd"` and `kill` those (`pkill` is denied: it would match your own shell). Never touch the dev server on :4321 (`astro dev`), which is the container's main process.
 
 **After release: the live site, `https://francescovezzi.com`.** It shows a change only once the deploy finished: compare `curl -s https://francescovezzi.com/ | grep -o '<meta name="build"[^>]*>'` with the commit that was deployed. A page added since the last deploy is a 404 there until that deploy has finished, so check the build meta before blaming the page.
 

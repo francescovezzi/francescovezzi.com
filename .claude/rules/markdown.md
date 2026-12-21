@@ -10,7 +10,7 @@ paths:
 
 # Markdown pipeline, post data, feed
 
-Reference: docs/spec.md §4 (content model, syntax, pipeline, derived values) and §7 (feed), docs/decisions.md for why.
+Reference: docs/spec.md §4 (content model, syntax, pipeline, derived values) and §7 (feed); why: the Build and content section of docs/decisions.md.
 
 - Astro 7 renders Markdown with Sätteri: remark, rehype and unified plugins don't run. Plugins are Sätteri mdast/hast visitor objects (`defineMdastPlugin` / `defineHastPlugin` from `satteri`; [guide](https://satteri.bruits.org/docs/plugins/), [API](https://satteri.bruits.org/docs/plugin-api/)). To emit an element, replace the visited node with a custom node carrying `data.hName` and `data.hProperties`. A plugin that keeps state per document is a factory: Sätteri calls it once per document.
 - Icons in the Markdown output come from `src/assets/icons/`, the same files the components import.
