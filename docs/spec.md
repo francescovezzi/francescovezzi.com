@@ -14,16 +14,16 @@ Posts are Markdown files in `src/content/writing/`. `docs/testing.md` says how t
 
 Validated by `src/lib/content/frontmatter.ts` (through `src/content.config.ts`). An unknown key fails the build, so a typo can't silently drop a field. Text is trimmed.
 
-| Key                  | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`              | The post's h1, its `<title>` (with the site name), its list rows. At most 42 characters, so the `<title>` stays within the 60 search results show, and only characters Lora has (Latin letters and common punctuation: the link-preview card is set in it)                                                                                                                                                                                                        |
-| `date`               | `YYYY-MM-DD`, as an unquoted YAML date or a quoted string; nothing a time zone could shift (`src/lib/day.ts`)                                                                                                                                                                                                                                                                                                                                                     |
+| Key | Meaning |
+| --- | --- |
+| `title` | The post's h1, its `<title>` (with the site name), its list rows. At most 42 characters, so the `<title>` stays within the 60 search results show, and only characters Lora has (Latin letters and common punctuation: the link-preview card is set in it) |
+| `date` | `YYYY-MM-DD`, as an unquoted YAML date or a quoted string; nothing a time zone could shift (`src/lib/day.ts`) |
 | `updated` (optional) | `YYYY-MM-DD`, later than `date`: the day of the last substantive change, never a typo, a style change or a redeploy (a date bumped to look fresh is a signal search engines learn to ignore). The post page shows it (`Published …`, `Updated …`), and it is BlogPosting `dateModified`, `article:modified_time`, the post's sitemap `lastmod` and the feed's `lastBuildDate` (§7). Lists, order, the feed's `pubDate` and the link-preview cards use `date` only |
-| `toc` (optional)     | `true` for "On this page" in the right track (§6); left out or `false`, the post has none, and from 1024px its title block and column are centred in the frame instead (§5, PostColumn). `true` with no `##` section fails the build                                                                                                                                                                                                                              |
-| `draft` (optional)   | `true` keeps the post out of the built site (pages, lists, links, feed, sitemap). `pnpm dev` shows it                                                                                                                                                                                                                                                                                                                                                             |
-| `tags`               | At least one, each a slug from `src/content/tags.json` (`robotics`, `reinforcement-learning`), never shown on a page. They rank "Keep reading", and reach the page head, the structured data and the feed as their labels (§7)                                                                                                                                                                                                                                    |
-| `excerpt`            | List rows, the post's lead, the meta description, the feed's description. At most 160 characters, what search results show of a description                                                                                                                                                                                                                                                                                                                       |
-| `cover` (optional)   | `src` (`"../../assets/covers/<slug>.jpg"`), `alt` (describes the image; `""` when the caption says it all, and then `caption` is required; never a copy of the caption) and `caption`                                                                                                                                                                                                                                                                             |
+| `toc` (optional) | `true` for "On this page" in the right track (§6); left out or `false`, the post has none, and from 1024px its title block and column are centred in the frame instead (§5, PostColumn). `true` with no `##` section fails the build |
+| `draft` (optional) | `true` keeps the post out of the built site (pages, lists, links, feed, sitemap). `pnpm dev` shows it |
+| `tags` | At least one, each a slug from `src/content/tags.json` (`robotics`, `reinforcement-learning`), never shown on a page. They rank "Keep reading", and reach the page head, the structured data and the feed as their labels (§7) |
+| `excerpt` | List rows, the post's lead, the meta description, the feed's description. At most 160 characters, what search results show of a description |
+| `cover` (optional) | `src` (`"../../assets/covers/<slug>.jpg"`), `alt` (describes the image; `""` when the caption says it all, and then `caption` is required; never a copy of the caption) and `caption` |
 
 Both limits are in the schema, so the build and `pnpm dev` refuse a longer one (a draft too), saying how many characters to cut. Why these numbers: `docs/decisions.md`.
 
@@ -44,15 +44,15 @@ The slug is the file name without `.md`. It is the URL (`/writing/<slug>/`) and 
 
 What the build refuses is fixed by `tests/unit/post-markdown.spec.ts`, and what the page and its scripts rely on in the markup (the ids, the `data-copy-*` hooks, the roles); `src/styles/prose.css` styles it. Add a new block to the golden fixture `kitchen-sink.md`, which shows each block at its edges, so the screenshots and the accessibility and overflow checks cover it (`docs/testing.md`).
 
-| Block       | Markdown                 | HTML                                                                                                                                                                                                                                                        |
-| ----------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| paragraph   | text                     | `<p>`                                                                                                                                                                                                                                                       |
-| section     | `## …` · `### …`         | `div.fv-anchor-h.fv-h2` (`.fv-h3`) › `h2[id][tabindex=-1]` (h3 gets no tabindex), then `span.fv-anchor-glue` › nbsp + `a.fv-anchor.fv-hit44` (link icon + check icon)                                                                                       |
-| list        | `- item`                 | `ul[role=list] > li`                                                                                                                                                                                                                                        |
-| pull quote  | `:::pullquote` … `:::`   | `p.fv-pullquote`, not `<blockquote>`: it's the author's own line                                                                                                                                                                                            |
-| note        | `:::note` … `:::`        | `div.fv-note` › `strong.fv-note-label` "Note" + the content. Not `<aside>`: no extra landmark                                                                                                                                                               |
-| code        | ` ```py title="gae.py" ` | `div.fv-code` › `div.fv-code-bar` (`span.fv-code-title` if titled + Copy button) + `pre.fv-code-scroll[tabindex=0][role=region][aria-label]` › `code`                                                                                                       |
-| link · code | `[…](…)` · `` `…` ``     | `a.fv-link` / plain `<code>`. A link to another site (an address starting `http://`, `https://` or `//`) also gets `target="_blank"`, `rel="noopener noreferrer"` and a visually hidden " (opens in new tab)" last inside it, as **ExternalLink** does (§5) |
+| Block | Markdown | HTML |
+| --- | --- | --- |
+| paragraph | text | `<p>` |
+| section | `## …` · `### …` | `div.fv-anchor-h.fv-h2` (`.fv-h3`) › `h2[id][tabindex=-1]` (h3 gets no tabindex), then `span.fv-anchor-glue` › nbsp + `a.fv-anchor.fv-hit44` (link icon + check icon) |
+| list | `- item` | `ul[role=list] > li` |
+| pull quote | `:::pullquote` … `:::` | `p.fv-pullquote`, not `<blockquote>`: it's the author's own line |
+| note | `:::note` … `:::` | `div.fv-note` › `strong.fv-note-label` "Note" + the content. Not `<aside>`: no extra landmark |
+| code | ` ```py title="gae.py" ` | `div.fv-code` › `div.fv-code-bar` (`span.fv-code-title` if titled + Copy button) + `pre.fv-code-scroll[tabindex=0][role=region][aria-label]` › `code` |
+| link · code | `[…](…)` · `` `…` `` | `a.fv-link` / plain `<code>`. A link to another site (an address starting `http://`, `https://` or `//`) also gets `target="_blank"`, `rel="noopener noreferrer"` and a visually hidden " (opens in new tab)" last inside it, as **ExternalLink** does (§5) |
 
 Only these are designed. The build fails, naming file, line and column, on:
 
@@ -143,13 +143,13 @@ Kept as built: 44px hit targets (`--hit`, `.fv-hit44`), the skip link, the `--ri
 
 ## §7 Head, SEO, feeds
 
-| Page    | `<title>`                                     | description | og:type                                                        | og:image key | JSON-LD          | header `active` |
-| ------- | --------------------------------------------- | ----------- | -------------------------------------------------------------- | ------------ | ---------------- | --------------- |
-| Home    | `Francesco Vezzi · ML & Physical AI Engineer` | set         | `website`                                                      | `home`       | WebSite + Person | `home`          |
-| Writing | `Writing · Francesco Vezzi`                   | set         | `website`                                                      | `writing`    | none             | `writing`       |
-| About   | `About · Francesco Vezzi`                     | set         | `profile`                                                      | `about`      | ProfilePage      | `about`         |
-| Post    | `<post title> · Francesco Vezzi`              | `excerpt`   | `article` + `article:published_time` + `article:modified_time` | slug         | BlogPosting      | `post`          |
-| 404     | `Page not found · Francesco Vezzi`            | none        | none                                                           | none         | none             | none            |
+| Page | `<title>` | description | og:type | og:image key | JSON-LD | header `active` |
+| --- | --- | --- | --- | --- | --- | --- |
+| Home | `Francesco Vezzi · ML & Physical AI Engineer` | set | `website` | `home` | WebSite + Person | `home` |
+| Writing | `Writing · Francesco Vezzi` | set | `website` | `writing` | none | `writing` |
+| About | `About · Francesco Vezzi` | set | `profile` | `about` | ProfilePage | `about` |
+| Post | `<post title> · Francesco Vezzi` | `excerpt` | `article` + `article:published_time` + `article:modified_time` | slug | BlogPosting | `post` |
+| 404 | `Page not found · Francesco Vezzi` | none | none | none | none | none |
 
 - **Every page**: `<html lang="en" translate="no">`, `<meta charset>`, the viewport (`width=device-width, initial-scale=1, viewport-fit=cover`), theme.js, `<meta name="google" content="notranslate">`, `<meta name="darkreader-lock">`, `<meta name="build" content={WORKERS_CI_COMMIT_SHA ?? "local"}>` (`production.yaml` polls it after each deploy), the icons (an SVG for any size; PNGs of 48, 32 and 192px and the one for iOS; `/favicon.ico` holds 32 and 48px), the manifest, the RSS `<link rel="alternate">` and the font preloads (§8).
 - **Every page except the 404**: `<link rel="canonical">`, `<meta name="robots" content="max-image-preview:large">` (large image previews in search, Discover and cards; the 404 has `noindex` alone), `og:title` (the page's title without ` · Francesco Vezzi`, which `og:site_name` carries; Home's has no suffix), `og:description`, `og:url`, `og:site_name` (the site name), `og:locale` (`en_US`), `og:image` (+ width 1200, height 630, type `image/png`, alt), `twitter:card=summary_large_image` and `twitter:image:alt`. The 404 is `noindex`, with no canonical or social tags.

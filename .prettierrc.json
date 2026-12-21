@@ -1,4 +1,10 @@
 {
   "plugins": ["prettier-plugin-astro"],
-  "overrides": [{ "files": "*.astro", "options": { "parser": "astro" } }]
+  "overrides": [
+    { "files": "*.astro", "options": { "parser": "astro" } },
+    {
+      "files": ["CLAUDE.md", "docs/**/*.md", ".claude/**/*.md"],
+      "options": { "proseWrap": "never" }
+    }
+  ]
 }
