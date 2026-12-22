@@ -10,11 +10,11 @@ I like the idea of having my own space on the web. I've been browsing the intern
 
 ## A space of my own
 
-Having my own website gives me more freedom: I can personalize it as much as I want, starting from a blank page. I also have total ownership of the content I publish without being subject to external platforms' rules and restrictions.
+Having my own website gives me more freedom: I can personalize it as much as I want, starting from a blank page. I also have total ownership of the content I publish.
 
 ## Communication
 
-As human beings we communicate. My website is a way to tell the world who I am and what I like, and hopefully to connect with people who share my interests.
+As human beings, we need to communicate. My website is a way to tell the world who I am and what I like, and hopefully to connect with people who share my interests.
 
 ## Back to writing
 
@@ -22,11 +22,11 @@ Since I left university (maybe even high school), I've barely written anything, 
 
 ## I like building software
 
-I love side projects, and this website is now one of them. It was also a good excuse to try coding agents in an area I'm not very familiar with: frontend development. A nice way to train lateral thinking, too. I wrote about [how I built and tested it](/writing/how-i-built-and-tested-my-website/). And I decided to go [open source](/writing/this-website-is-open-source/) too.
+I love side projects, and this website is now one of them. It was also a good excuse to try coding agents in an area I'm not very familiar with: frontend development. A nice way to exercise my lateral thinking, too. I wrote about [how I built and tested it](/writing/how-i-built-and-tested-my-website/). And I decided to [open-source](/writing/this-website-is-open-source/) it, too.
 
 ## Keeping it alive
 
-Having something live in production means I have to keep it running, updated, and maintained. Writing here about what I know, and what I learn along the way, is my way of committing to keep improving.
+Having something live in production means I have to keep it running, up to date, and maintained. Writing here about what I know, and what I learn along the way, is my way of committing to keep improving.
 
 ## Why not just use LinkedIn or Substack?
 
@@ -39,4 +39,4 @@ That said, they're great for visibility and community. Substack's comments and n
 
 ## What's next
 
-My plan is to write along the way about topics I care about, such as reinforcement learning, physical AI, software engineering, and random stuff I'd like to talk about (like this post).
+I plan to keep writing about topics I care about, such as reinforcement learning, physical AI, software engineering, and random stuff I'd like to talk about (like this post).
