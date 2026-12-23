@@ -56,7 +56,7 @@ If you fork this, here is what is mine or tied to my domain:
 - **What you say**: my posts in `src/content/writing/` (`docs/testing.md` says how to add one), the Home and About copy in `src/pages/`, and the portrait `src/assets/portrait.jpg`.
 - **Your mark**: `src/lib/mark/tv.ts` is the one file that draws the TV mark. The footer, the link-preview cards and the icons read it.
 - **Where it's served**: `wrangler.jsonc`, `public/robots.txt` and `public/site.webmanifest`. `public/_headers` and `public/_redirects` are in [Cloudflare's format](https://developers.cloudflare.com/workers/static-assets/), so another host needs the same headers set its own way.
-- **Checks against the live site**: `pnpm test:published` (the pre-push hook and pull requests run it) compares your build with the sitemap at `SITE.url`, so it needs your site to be up. The Production workflow runs only in this repository (see its `if:`). A few e2e tests check my details, and `pnpm test:e2e` will tell you which.
+- **Checks against the live site**: `pnpm test:published` (the pre-push hook, pull requests and pushes to `main` run it) compares your build with the sitemap at `SITE.url`, so it needs your site to be up. The Production workflow runs only in this repository (see its `if:`). A few e2e tests check my details, and `pnpm test:e2e` will tell you which.
 
 ## Docs
 
@@ -67,7 +67,7 @@ If you fork this, here is what is mine or tied to my domain:
 
 ## CI and deploy
 
-GitHub Actions (`.github/workflows/`) runs `pnpm verify` in the same Docker image on pull requests, on every push to `main` and weekly. Two more workflows smoke-test the live site (only in this repository) and check external links, both after each push to `main` and on a schedule. Cloudflare Workers Builds deploys every push to `main` with `astro build` alone, not the tests, so the rules about posts are enforced in the build itself (`docs/testing.md`).
+GitHub Actions (`.github/workflows/`) runs `pnpm verify` in the same Docker image on pull requests, on every push to `main` and weekly. When it passes on `main`, CI moves the `release` branch to that commit, Cloudflare Workers Builds deploys it, and the live site is smoke-tested (only in this repository), which also happens daily. Another workflow checks external links after each push to `main` and weekly. Cloudflare builds with `astro build` alone, so the rules about posts are enforced in the build itself (`docs/testing.md`). In a fork, set Cloudflare's production branch to `release`.
 
 ## Contributing
 

@@ -8,9 +8,9 @@ import { readRedirects } from "../shared/redirects";
  * dist/ or have a rule in public/_redirects. Deleting or renaming a post needs a redirect.
  *
  * It runs before a deploy, while the live site is still the old version: the pre-push hook runs it
- * after `pnpm verify`, and CI on pull requests after the build (`pnpm test:published`). Never after
- * one: the live site is then the build itself, so the check would always pass, and the Production
- * workflow builds nothing (project `published` in playwright.prod.config.ts keeps it out of
+ * after `pnpm verify`, and CI on pull requests and main after the build (`pnpm test:published`).
+ * Never after one: the live site is then the build itself, so the check would always pass, and the
+ * Production workflow builds nothing (project `published` in playwright.prod.config.ts keeps it out of
  * `pnpm test:prod`). It needs the network, so it isn't part of `pnpm verify`. The live site has a
  * sitemap, so one that can't be read is a failure, not a reason to skip: a guard that passes while
  * the site is down or has lost its sitemap protects nothing.

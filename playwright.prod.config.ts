@@ -10,7 +10,7 @@ const PUBLISHED = "published-urls.spec.ts";
  * - live (`pnpm test:prod`): Cloudflare config, TLS and DNS, after each deploy and daily. Nothing
  *   is built there, so no spec of this project reads dist/.
  * - published (`pnpm test:published`): the live sitemap against dist/, before a deploy (the
- *   pre-push hook, and CI on pull requests), while the live site is still the old version.
+ *   pre-push hook, and CI on pull requests and main), while the live site is still the old version.
  */
 export default defineConfig({
   testDir: "tests/prod",

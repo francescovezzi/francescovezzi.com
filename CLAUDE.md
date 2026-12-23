@@ -78,7 +78,7 @@ docs/             spec.md, testing.md, decisions.md
 
 ## Git and deploy
 
-- Pushing to `main` deploys to production (Cloudflare Workers Builds, which runs `astro build` only, not the tests). Don't push to or merge into `main` unless asked, and never run `wrangler deploy`.
+- Pushing to `main` releases to production: once CI passes, it moves the `release` branch, which Cloudflare Workers Builds deploys (`astro build` only). Don't push to or merge into `main` unless asked, never push to `release` (only CI does), and never run `wrangler deploy`.
 - The pre-push hook runs `pnpm verify`, then `pnpm test:published`; never bypass it with `--no-verify`. It tests the files on disk, so it refuses a dirty working tree (untracked files included) or a pushed commit other than `HEAD`: commit, then push.
 
 ## Astro 7

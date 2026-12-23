@@ -1,15 +1,16 @@
 name: Production
 
 on:
-  push:
-    branches: [main]
+  # CI calls it after moving `release` to a commit of main
+  workflow_call:
   schedule:
     - cron: "44 2 * * *" # daily 02:44 UTC
   workflow_dispatch:
 
-# A newer push supersedes an older one: the site will only ever show the newest commit
+# A newer run supersedes an older one: the site will only ever show the newest release. A fixed
+# name: in a called workflow `github.workflow` is the caller's.
 concurrency:
-  group: ${{ github.workflow }}
+  group: production
   cancel-in-progress: true
 
 permissions: {}
@@ -43,6 +44,8 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
+          # The tests of what is live: main may be ahead of it, when its CI failed
+          ref: ${{ github.event_name == 'push' && github.sha || 'release' }}
           persist-credentials: false
 
       - uses: pnpm/action-setup@v6 # installs the exact version from packageManager

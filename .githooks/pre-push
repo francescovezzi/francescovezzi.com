@@ -1,7 +1,7 @@
 #!/bin/sh
-# Pushing to main deploys to production, so run the full quality gate first, then check that no
-# address the live site publishes is lost (test:published compares the live sitemap with the build
-# verify just made; it needs the live site to be up).
+# A push to main goes to production once CI passes, so run the full quality gate before it leaves,
+# then check that no address the live site publishes is lost (test:published compares the live
+# sitemap with the build verify just made; it needs the live site to be up).
 # Emergency bypass, for the author only (an agent never uses it: CLAUDE.md, and settings.json denies
 # it): git push --no-verify
 set -e

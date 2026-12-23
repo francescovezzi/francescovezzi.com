@@ -64,7 +64,8 @@ jobs:
       - name: Check that no published address is lost
         # Compares the live sitemap with the build verify just made: a deleted or renamed post
         # needs a redirect in public/_redirects. It needs the network, so it isn't in verify.
-        if: github.event_name == 'pull_request'
+        # On main it runs before `release` moves, while the live site is still the old version.
+        if: github.event_name != 'schedule'
         run: docker compose run --rm ci bash -c "pnpm install --frozen-lockfile && pnpm test:published"
 
       - name: Upload Playwright report
@@ -77,3 +78,33 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Cloudflare deploys the `release` branch, and only this job moves it: to a commit of main that
+  # passed verify. A job of its own, so the token that can write never shares a runner with the
+  # dependencies' scripts.
+  release:
+    name: release
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Never forced: re-running an older run can't take production back
+      - name: Move release to this commit
+        run: git push origin "$GITHUB_SHA:refs/heads/release"
+
+  # Called from here, not triggered by the push to `release`: a push made with the run's own token
+  # starts no workflow
+  production:
+    name: production
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/production.yaml
