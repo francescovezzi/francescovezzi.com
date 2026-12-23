@@ -7,10 +7,12 @@ on:
     - cron: "44 2 * * *" # daily 02:44 UTC
   workflow_dispatch:
 
-# A newer run supersedes an older one: the site will only ever show the newest release. A fixed
-# name: in a called workflow `github.workflow` is the caller's.
+# A newer run supersedes an older one of the same kind: the site will only ever show the newest
+# release. A group for each event, so a daily or manual run never cancels the test of a push, which
+# would mark its CI run as cancelled. A fixed prefix: in a called workflow `github.workflow` is the
+# caller's, as is `github.event_name`.
 concurrency:
-  group: production
+  group: production-${{ github.event_name }}
   cancel-in-progress: true
 
 permissions: {}

@@ -56,13 +56,13 @@ docs/             spec.md, testing.md, decisions.md
 | `pnpm test:golden:update` | The same, rewriting the screenshots that differ. Commit them with the change that caused them |
 | `pnpm links` | Check the links in `dist/` offline with lychee, fragments included (build first) |
 | `pnpm secrets` | Scan the commits `HEAD` would publish for secrets with gitleaks, output redacted. Commits, not files: commit first |
-| `pnpm verify` | `check` + `secrets` + `test:unit` + `test:e2e` + `test:golden` + `links`: CI's main step, then `test:published` |
+| `pnpm verify` | `check` + `secrets` + `test:unit` + `test:e2e` + `test:golden` + `links` + `test:published` (needs the live site): what CI runs |
 | `pnpm preview` | Serve `dist/` with the production headers on :4323 (reachable from the host) |
 
 - Quick loop, no build: `pnpm check` (`pnpm lint`, `pnpm typecheck` and `pnpm format` run one part of it) and `pnpm test:unit`. `test:e2e`, `test:golden` and `verify` build first; run `verify` as the last step, not in the background.
 - One spec in one browser: `pnpm build && pnpm exec playwright test tests/e2e/<file> --project=chromium`. Which browsers a spec runs in is set by its folder (docs/testing.md, Which browsers).
 - See a report: `pnpm exec playwright show-report playwright-report/golden --host 0.0.0.0` (http://localhost:9323).
-- Not for the quick loop: `test:stress` and `test:stress:golden` (reproduce a flake) and the network checks `test:published`, `test:prod` and `links:external` (docs/testing.md).
+- Not for the quick loop: `test:stress` and `test:stress:golden` (reproduce a flake) and the network checks `test:published` (`verify` ends with it), `test:prod` and `links:external` (docs/testing.md).
 - A hook formats every file you edit with Prettier.
 - A change is done when `pnpm verify` passes and `pnpm build` prints no warnings.
 

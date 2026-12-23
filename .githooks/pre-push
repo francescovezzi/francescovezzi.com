@@ -1,9 +1,8 @@
 #!/bin/sh
 # Scans what a push would publish for secrets, before it leaves: the one check CI can't make in
 # time, because a secret pushed to a public repository is out. Everything else CI checks before
-# production (`pnpm verify` and the published-URL check gate the `release` branch).
-# Emergency bypass, for the author only (an agent never uses it: CLAUDE.md, and settings.json denies
-# it): git push --no-verify
+# production (`pnpm verify` gates the `release` branch).
+# Emergency bypass, for the author only (an agent never uses it: CLAUDE.md): git push --no-verify
 set -e
 
 # One line per ref: <local ref> <local sha> <remote ref> <remote sha>

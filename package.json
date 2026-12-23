@@ -43,7 +43,7 @@
     "secrets": "gitleaks git --no-banner --redact --log-opts=HEAD",
     "links": "lychee --offline --index-files index.html --root-dir \"$PWD/dist\" dist",
     "links:external": "lychee --root-dir \"$PWD/dist\" --scheme https --scheme http dist README.md",
-    "verify": "pnpm check && pnpm secrets && pnpm test:unit && pnpm test:e2e && pnpm test:golden && pnpm links"
+    "verify": "pnpm check && pnpm secrets && pnpm test:unit && pnpm test:e2e && pnpm test:golden && pnpm links && pnpm test:published"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "^0.5.0",

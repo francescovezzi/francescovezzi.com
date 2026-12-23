@@ -7,12 +7,12 @@ import { readRedirects } from "../shared/redirects";
  * and other sites can reach today; every one of those paths must be a page of the build in
  * dist/ or have a rule in public/_redirects. Deleting or renaming a post needs a redirect.
  *
- * It runs before a deploy, while the live site is still the old version: CI runs it on pull
- * requests and main, after the build (`pnpm test:published`). Never after one: the live site is then the build itself, so the check would always pass, and the
- * Production workflow builds nothing (project `published` in playwright.prod.config.ts keeps it out of
- * `pnpm test:prod`). It needs the network, so it isn't part of `pnpm verify`. The live site has a
- * sitemap, so one that can't be read is a failure, not a reason to skip: a guard that passes while
- * the site is down or has lost its sitemap protects nothing.
+ * It runs before a deploy, while the live site is still the old version: as the last step of
+ * `pnpm verify`, which CI runs before it moves `release`. Never after one: the live site is then
+ * the build itself, so the check would always pass, and the Production workflow builds nothing
+ * (project `published` in playwright.prod.config.ts keeps it out of `pnpm test:prod`). It needs
+ * the network. The live site has a sitemap, so one that can't be read is a failure, not a reason
+ * to skip: a guard that passes while the site is down or has lost its sitemap protects nothing.
  */
 
 /** The paths the live site lists in its sitemap */

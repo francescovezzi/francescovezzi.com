@@ -3,8 +3,8 @@ import { stripVTControlCharacters } from "node:util";
 
 /*
  * `pnpm build`: `astro build`, failing when it prints a warning (docs/spec.md §12). Astro has no
- * flag for it, and `pnpm verify` and CI reach it through `pnpm test:e2e`, so a warning stops a push
- * the way a failing test does. The output is shown as it comes. What counts as a warning:
+ * flag for it, and `pnpm verify` and CI reach it through `pnpm test:e2e`, so a warning stops a
+ * release the way a failing test does. The output is shown as it comes. What counts as a warning:
  * - a line Astro's logger tags `[WARN]`, which it writes to stdout (an integration's and Vite's
  *   warnings come through it);
  * - anything on stderr, where a clean build prints nothing: Node's own warnings and a plugin's

@@ -5,18 +5,19 @@ import { SITE } from "./tests/prod/site";
 const PUBLISHED = "published-urls.spec.ts";
 
 /**
- * Tests that use the network, against the live site. Deliberately not part of `pnpm verify`,
- * which tests the build before deploy. Two projects, because they run at different times:
+ * Tests that use the network, against the live site. Two projects, because they run at different
+ * times, and `pnpm verify` runs only published, which tests the build before deploy:
  * - live (`pnpm test:prod`): Cloudflare config, TLS and DNS, after each deploy and daily. Nothing
  *   is built there, so no spec of this project reads dist/.
- * - published (`pnpm test:published`): the live sitemap against dist/, before a deploy (CI on
- *   pull requests and main), while the live site is still the old version.
+ * - published (`pnpm test:published`): the live sitemap against dist/, before a deploy (the last
+ *   step of `pnpm verify`), while the live site is still the old version.
  */
 export default defineConfig({
   testDir: "tests/prod",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // Network checks can hit a transient blip; retry in CI only, so local runs show flakiness honestly
+  // (but for `published`, below)
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
