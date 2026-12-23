@@ -1,6 +1,6 @@
 # Redirects for addresses that were published and have moved or gone (a renamed or deleted post).
 # One rule per line: <from> <to> 301. Docs: https://developers.cloudflare.com/workers/static-assets/redirects/
 # Write each rule twice, with and without the trailing slash: the server matches them separately.
-# The build checks the rules (src/lib/redirects.ts), and the pre-push hook and CI on pull requests
-# fail a change that drops a URL the live site serves without a rule here
+# The build checks the rules (src/lib/redirects.ts), and CI, on pull requests and before a release,
+# fails a change that drops a URL the live site serves without a rule here
 # (tests/prod/published-urls.spec.ts).

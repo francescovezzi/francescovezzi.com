@@ -56,7 +56,7 @@ docs/             spec.md, testing.md, decisions.md
 | `pnpm test:golden:update` | The same, rewriting the screenshots that differ. Commit them with the change that caused them |
 | `pnpm links` | Check the links in `dist/` offline with lychee, fragments included (build first) |
 | `pnpm secrets` | Scan the commits `HEAD` would publish for secrets with gitleaks, output redacted. Commits, not files: commit first |
-| `pnpm verify` | `check` + `secrets` + `test:unit` + `test:e2e` + `test:golden` + `links`: CI's main step; the pre-push hook runs it, then `test:published` |
+| `pnpm verify` | `check` + `secrets` + `test:unit` + `test:e2e` + `test:golden` + `links`: CI's main step, then `test:published` |
 | `pnpm preview` | Serve `dist/` with the production headers on :4323 (reachable from the host) |
 
 - Quick loop, no build: `pnpm check` (`pnpm lint`, `pnpm typecheck` and `pnpm format` run one part of it) and `pnpm test:unit`. `test:e2e`, `test:golden` and `verify` build first; run `verify` as the last step, not in the background.
@@ -79,7 +79,7 @@ docs/             spec.md, testing.md, decisions.md
 ## Git and deploy
 
 - Pushing to `main` releases to production: once CI passes, it moves the `release` branch, which Cloudflare Workers Builds deploys (`astro build` only). Don't push to or merge into `main` unless asked, never push to `release` (only CI does), and never run `wrangler deploy`.
-- The pre-push hook runs `pnpm verify`, then `pnpm test:published`; never bypass it with `--no-verify`. It tests the files on disk, so it refuses a dirty working tree (untracked files included) or a pushed commit other than `HEAD`: commit, then push.
+- The pre-push hook only scans the pushed commits for secrets (gitleaks); never bypass it with `--no-verify`. The tests run in CI, after the push: run `pnpm verify` before committing.
 
 ## Astro 7
 

@@ -9,8 +9,8 @@ const PUBLISHED = "published-urls.spec.ts";
  * which tests the build before deploy. Two projects, because they run at different times:
  * - live (`pnpm test:prod`): Cloudflare config, TLS and DNS, after each deploy and daily. Nothing
  *   is built there, so no spec of this project reads dist/.
- * - published (`pnpm test:published`): the live sitemap against dist/, before a deploy (the
- *   pre-push hook, and CI on pull requests and main), while the live site is still the old version.
+ * - published (`pnpm test:published`): the live sitemap against dist/, before a deploy (CI on
+ *   pull requests and main), while the live site is still the old version.
  */
 export default defineConfig({
   testDir: "tests/prod",
@@ -25,9 +25,8 @@ export default defineConfig({
   },
   projects: [
     { name: "live", testIgnore: PUBLISHED },
-    // A gate on every push, from the dev container (no CI) as from the host's ci container: the
-    // same retries on both, so a network blip doesn't throw away the verify that ran before it. A
-    // lost address fails every attempt.
+    // A gate on every release: retried, so a network blip doesn't throw away the verify that ran
+    // before it. A lost address fails every attempt.
     { name: "published", testMatch: PUBLISHED, retries: 2 },
   ],
 });
