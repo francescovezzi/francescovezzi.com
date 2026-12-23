@@ -8,7 +8,7 @@ import PostMeta from "@/components/posts/PostMeta.astro";
 import Toc from "@/components/posts/Toc.astro";
 import PageTitle from "@/components/ui/PageTitle.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { getPosts, postTagLabels } from "@/lib/collection";
+import { getPosts } from "@/lib/collection";
 import { isoDateTime } from "@/lib/day";
 import { coverCropUrls } from "@/lib/images";
 import { postCard } from "@/lib/og/card";
@@ -49,7 +49,6 @@ const published = isoDateTime(date);
 const modified = isoDateTime(lastChanged(post));
 // The crops of the cover, then the social card, which every post has
 const images = [...(cover ? await coverCropUrls(cover.src) : []), image.url];
-const tags = postTagLabels(post);
 ---
 
 <BaseLayout
@@ -61,7 +60,6 @@ const tags = postTagLabels(post);
     image,
     publishedTime: published,
     modifiedTime: modified,
-    tags,
   }}
   structuredData={blogPostingSchema({
     title,
@@ -70,7 +68,6 @@ const tags = postTagLabels(post);
     modified,
     path: postPath(post),
     images,
-    keywords: tags,
   })}
 >
   <article>

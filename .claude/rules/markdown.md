@@ -2,7 +2,7 @@
 paths:
   - "src/lib/markdown/**"
   - "src/lib/content/**"
-  - "src/lib/{collection,posts,tags,day}.ts"
+  - "src/lib/{collection,posts,day}.ts"
   - "src/content.config.ts"
   - "src/pages/rss.xml.ts"
   - "astro.config.*"

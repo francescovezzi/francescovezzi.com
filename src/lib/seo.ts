@@ -99,8 +99,6 @@ interface BlogPostingInput {
   path: string;
   /** The absolute URLs of the post's images: the crops of its cover, then its social card */
   images: readonly string[];
-  /** The names of the post's tags */
-  keywords: readonly string[];
 }
 
 /** A post as a schema.org BlogPosting, written by the author (docs/spec.md §7). */
@@ -111,7 +109,6 @@ export function blogPostingSchema({
   modified,
   path,
   images,
-  keywords,
 }: BlogPostingInput) {
   return {
     "@type": "BlogPosting",
@@ -121,7 +118,6 @@ export function blogPostingSchema({
     dateModified: modified,
     url: absoluteUrl(path),
     image: images,
-    keywords,
     author: authorReference(),
   };
 }

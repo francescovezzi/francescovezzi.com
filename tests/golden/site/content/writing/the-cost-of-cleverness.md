@@ -1,7 +1,6 @@
 ---
 title: "The cost of cleverness"
 date: 2026-05-18
-tags: ["software-engineering"]
 excerpt: "Why the most maintainable code I have written is also the most boring — and how to resist the constant pull toward premature abstraction."
 ---
 

@@ -4,9 +4,7 @@ import {
   COVER_MIN_WIDTH,
   PAGE_CARD_KEYS,
   POSTS_DIR,
-  TAGS_FILE,
 } from "@/site";
-import type { TagList } from "./tags";
 
 /*
  * The rules a post has to follow beside its own frontmatter: the ones that compare it with the
@@ -34,7 +32,8 @@ export interface PostFacts {
   date: Date;
   updated?: Date | undefined;
   draft: boolean;
-  tags: readonly string[];
+  /** The slugs `related` names */
+  related: readonly string[];
   /** The size of the cover image, when the post has one */
   cover?: { width: number; height: number } | undefined;
   /** Whether the post asks for "On this page" (`toc: true`) */
@@ -49,8 +48,6 @@ export type CharacterRange = readonly [from: number, to: number];
 export interface RuleContext {
   /** The day the site is built, as a date at midnight UTC */
   today: Date;
-  /** The tags posts may use (src/content/tags.json) */
-  tags: TagList;
   /** The characters the link-preview card's font can draw in a title (src/lib/og/engine.ts) */
   titleCharacters: readonly CharacterRange[];
 }
@@ -72,9 +69,9 @@ export function checkPosts(
   context: RuleContext,
 ): string[] {
   const ordered = posts.toSorted((a, b) => (a.id < b.id ? -1 : 1));
+  const byId = new Map(ordered.map((post) => [post.id, post]));
   return [
-    ...blankLabels(context.tags),
-    ...ordered.flatMap((post) => postProblems(post, context)),
+    ...ordered.flatMap((post) => postProblems(post, byId, context)),
     ...duplicateTitles(ordered),
   ];
 }
@@ -82,7 +79,8 @@ export function checkPosts(
 /** What is wrong with one post, on its own or beside the files it names */
 function postProblems(
   post: PostFacts,
-  { today, tags, titleCharacters }: RuleContext,
+  byId: ReadonlyMap<string, PostFacts>,
+  { today, titleCharacters }: RuleContext,
 ): string[] {
   const problems: string[] = [];
 
@@ -98,7 +96,7 @@ function postProblems(
   }
   problems.push(...undrawableTitle(post, titleCharacters));
   problems.push(...futureDates(post, today));
-  problems.push(...unknownTags(post, tags));
+  problems.push(...badRelated(post, byId));
   if (post.cover && !coverFits(post.cover)) {
     problems.push(
       `${file(post.id)}: the cover is ${post.cover.width}×${post.cover.height}. Use a landscape image at least ${COVER_MIN_WIDTH}px wide and ${COVER_MIN_HEIGHT}px tall, and 16:9 or wider (the smallest 16:9 is ${COVER_MIN_WIDTH_AT_16_9}×${COVER_MIN_HEIGHT}): the page crops it to 16:9 and 21:9, and search engines get a square crop`,
@@ -186,24 +184,27 @@ function duplicateTitles(posts: readonly PostFacts[]): string[] {
 }
 
 /**
- * A tag that isn't in the list. Each post names its tags by slug, so every spelling the list
- * doesn't have is refused, "Keep reading" counts only identical tags, and a typo can't start a
- * tag of its own.
+ * A `related` entry "Keep reading" couldn't link: the post itself, a slug no post has, or, from a
+ * published post, a draft, which the built site leaves out.
  */
-function unknownTags(post: PostFacts, list: TagList): string[] {
-  return post.tags
-    .filter((tag) => !Object.hasOwn(list, tag))
-    .map(
-      (tag) =>
-        `${file(post.id)}: the tag "${tag}" isn't in ${TAGS_FILE}. Use one of ${Object.keys(list).join(", ")}, or add it to ${TAGS_FILE}`,
-    );
-}
-
-/** A tag with a blank label would put an empty `article:tag` and `<category>` in the output */
-function blankLabels(list: TagList): string[] {
-  return Object.entries(list)
-    .filter(([, label]) => label.trim() === "")
-    .map(([slug]) => `${TAGS_FILE}: the label of "${slug}" is blank`);
+function badRelated(
+  post: PostFacts,
+  byId: ReadonlyMap<string, PostFacts>,
+): string[] {
+  return post.related.flatMap((slug) => {
+    const target = byId.get(slug);
+    const problem =
+      slug === post.id
+        ? "which is this post"
+        : !target
+          ? `but there is no ${file(slug)}`
+          : target.draft && !post.draft
+            ? "which is a draft, left out of the built site"
+            : undefined;
+    return problem
+      ? [`${file(post.id)}: related names "${slug}", ${problem}`]
+      : [];
+  });
 }
 
 /** A build error listing everything wrong with the posts at once */

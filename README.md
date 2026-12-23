@@ -13,7 +13,7 @@ This is my site, not a theme or a starter. But the code is MIT: read it, borrow 
 ## What's inside
 
 - **Static, with almost no JavaScript.** Every page is plain HTML. The only client code is the light/dark toggle, the copy buttons and the table of contents, and a test keeps the total under a byte budget.
-- **Posts are Markdown, and the build is strict about them.** Frontmatter, tags and syntax are checked, and a mistake fails the build with the file, line and column, so a broken post can't deploy.
+- **Posts are Markdown, and the build is strict about them.** Frontmatter and syntax are checked, and a mistake fails the build with the file, line and column, so a broken post can't deploy.
 - **A strict CSP with Trusted Types.** No inline scripts or styles. `public/_headers` sets the policy and tests hold it.
 - **Link-preview cards and icons drawn at build time.** One drawing of the TV mark, plus Satori and sharp, makes every Open Graph card, favicon and app icon.
 - **SEO and feeds.** Structured data, canonical and social tags, a sitemap, and an RSS feed with the full text of each post.

@@ -2,7 +2,6 @@
 title: "Why I built my website"
 date: 2026-10-31
 updated: 2026-12-17
-tags: ["personal", "web"]
 excerpt: "Why I decided to build my own website and why I think it still matters."
 ---
 

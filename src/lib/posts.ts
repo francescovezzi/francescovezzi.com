@@ -1,6 +1,6 @@
 import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
-import { ROUTES } from "@/site";
+import { KEEP_READING_COUNT, ROUTES } from "@/site";
 
 /*
  * What the site derives from posts (docs/spec.md §4). Pure functions: pages load the posts
@@ -54,23 +54,15 @@ export function postBody(post: Pick<Post, "id" | "body">): string {
 }
 
 /**
- * "Keep reading": the two other posts that share the most tags with `post`, ties going to the
- * newer post.
+ * "Keep reading": the posts `related` names, in its order, then the newest of the others.
+ * `posts` is newest first.
  */
 export function relatedPosts(post: Post, posts: readonly Post[]): Post[] {
-  const tags = new Set(post.data.tags);
-  return (
-    posts
-      .filter((other) => other.id !== post.id)
-      .map((other) => ({
-        other,
-        shared: other.data.tags.filter((tag) => tags.has(tag)).length,
-      }))
-      // A stable sort, so posts sharing as many tags stay newest first
-      .sort((a, b) => b.shared - a.shared)
-      .slice(0, 2)
-      .map(({ other }) => other)
+  const others = posts.filter((other) => other.id !== post.id);
+  const named = post.data.related.flatMap((slug) =>
+    others.filter((other) => other.id === slug),
   );
+  return [...new Set([...named, ...others])].slice(0, KEEP_READING_COUNT);
 }
 
 /**

@@ -12,7 +12,6 @@ const schema = postFrontmatter(() => z.string());
 const post = {
   title: "A post",
   date: "2026-06-04",
-  tags: ["Robotics"],
   excerpt: "What it says.",
 };
 
@@ -25,7 +24,7 @@ function problems(data: unknown): string[] {
   );
 }
 
-test("a post with a title, a date, tags and an excerpt is complete", () => {
+test("a post with a title, a date and an excerpt is complete", () => {
   expect(problems(post)).toEqual([]);
 });
 
@@ -74,16 +73,17 @@ test("a key the schema doesn't know fails, so a typo can't drop a field", () => 
   expect(problems({ ...post, slug: "mine" })).not.toEqual([]);
 });
 
-test.describe("tags", () => {
-  test("a post has at least one", () => {
-    expect(problems({ ...post, tags: [] })).toEqual([
-      "tags: Give the post at least one tag",
+test.describe("related", () => {
+  test("names at most as many posts as Keep reading shows", () => {
+    expect(problems({ ...post, related: ["a", "b"] })).toEqual([]);
+    expect(problems({ ...post, related: ["a", "b", "c"] })).toEqual([
+      'related: "Keep reading" shows 2 posts: name no more than that',
     ]);
   });
 
-  test("a tag can't be listed twice", () => {
-    expect(problems({ ...post, tags: ["Robotics", "Robotics"] })).toEqual([
-      "tags: A tag is listed twice",
+  test("a post can't be listed twice", () => {
+    expect(problems({ ...post, related: ["a", "a"] })).toEqual([
+      "related: A post is listed twice",
     ]);
   });
 });

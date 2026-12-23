@@ -172,16 +172,6 @@ export async function expectPostHead(
       .soft(await og(page, property).getAttribute("content"), property)
       .toMatch(DATE_TIME);
   }
-  // Every post has a tag, and the card and the structured data name the same ones
-  const tags = await og(page, "article:tag").evaluateAll((metas) =>
-    metas.map((meta) => meta.getAttribute("content") ?? ""),
-  );
-  expect(tags, "article:tag").not.toHaveLength(0);
-  expect(
-    tags.every((tag) => /\S/.test(tag)),
-    "article:tag names",
-  ).toBe(true);
-
   // BlogPosting data (docs/spec.md §7): the post's own values and the author's `@id`
   const jsonLd = page.locator('script[type="application/ld+json"]');
   await expect(jsonLd, "one JSON-LD block").toHaveCount(1);
@@ -197,7 +187,6 @@ export async function expectPostHead(
     dateModified: expect.stringMatching(DATE_TIME),
     url: `${ORIGIN}${path}`,
     image: expect.any(Array),
-    keywords: tags,
     author: AUTHOR,
   });
 

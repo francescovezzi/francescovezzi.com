@@ -1,6 +1,7 @@
 import { z } from "astro/zod";
 import { day } from "@/lib/day";
 import { documentTitle, SEARCH_RESULT } from "@/lib/seo";
+import { KEEP_READING_COUNT } from "@/site";
 
 /** What the site name adds to a post's title in the page `<title>` */
 const TITLE_SUFFIX = documentTitle("").length;
@@ -33,7 +34,7 @@ const limited = (name: string, max: number, why: string) =>
  * rules, once Astro has read the file (content/rules.ts).
  *
  * Unknown keys fail the build, so a typo can't silently drop a field. Text is trimmed, so a
- * stray space never reaches a title or a tag.
+ * stray space never reaches a title.
  */
 export function postFrontmatter<Image extends z.ZodType>(image: () => Image) {
   return z
@@ -53,14 +54,18 @@ export function postFrontmatter<Image extends z.ZodType>(image: () => Image) {
        * "Contents", below it. Off, the post has no right track and is centred from 1024px
        */
       toc: z.boolean().default(false),
-      /** Ranks "Keep reading"; never shown */
-      tags: z
+      /** The slugs of the posts "Keep reading" suggests first, in order */
+      related: z
         .array(z.string().trim().min(1))
-        .min(1, "Give the post at least one tag")
+        .max(
+          KEEP_READING_COUNT,
+          `"Keep reading" shows ${KEEP_READING_COUNT} posts: name no more than that`,
+        )
         .refine(
-          (tags) => new Set(tags).size === tags.length,
-          "A tag is listed twice",
-        ),
+          (slugs) => new Set(slugs).size === slugs.length,
+          "A post is listed twice",
+        )
+        .default([]),
       /** List rows, the post's lead, its meta description and the feed */
       excerpt: limited(
         "excerpt",

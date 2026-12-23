@@ -2,7 +2,6 @@
 title: "An awkward post that uses every block"
 date: 2026-02-14
 updated: 2026-06-12
-tags: ["web", "systems"]
 excerpt: "A frozen test fixture, not a real post: every block the site designs, pushed to its edges, so a change to the prose styles shows up in a screenshot."
 toc: true
 cover:

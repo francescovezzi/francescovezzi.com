@@ -2,7 +2,6 @@
 title: "This website is open source"
 date: 2026-12-17
 updated: 2026-12-22
-tags: ["software-engineering", "web"]
 excerpt: "What I think about open source and why I decided to share my website's code"
 toc: false
 ---

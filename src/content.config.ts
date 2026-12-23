@@ -7,7 +7,8 @@ import { POSTS_DIR } from "@/site";
  * Posts (docs/spec.md §4). The file name is the slug: the URL and the
  * feed's guid, so it never changes once published. The frontmatter is checked here, and the
  * rules that compare posts with each other and with their files in src/lib/content/rules.ts,
- * which getPosts() runs: pages never read the collection directly.
+ * which getPosts() runs (a `related` slug must name a post): pages never read the collection
+ * directly.
  */
 const writing = defineCollection({
   loader: glob({

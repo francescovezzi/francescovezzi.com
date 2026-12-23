@@ -76,8 +76,8 @@ export const PAGE_IDS = {
 /** The folder of the posts, from the project root (also how the build's messages name it) */
 export const POSTS_DIR = "src/content/writing";
 
-/** The list of tags posts may use, from the project root (also how the build's messages name it) */
-export const TAGS_FILE = "src/content/tags.json";
+/** How many posts "Keep reading" suggests, and so how many `related` may name */
+export const KEEP_READING_COUNT = 2;
 
 /** The size of the social images (src/lib/og), as shared on other sites */
 export const SOCIAL_IMAGE = { width: 1200, height: 630 } as const;

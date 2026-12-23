@@ -21,7 +21,7 @@ Validated by `src/lib/content/frontmatter.ts` (through `src/content.config.ts`).
 | `updated` (optional) | `YYYY-MM-DD`, later than `date`: the day of the last substantive change, never a typo, a style change or a redeploy (a date bumped to look fresh is a signal search engines learn to ignore). The post page shows it (`Published …`, `Updated …`), and it is BlogPosting `dateModified`, `article:modified_time`, the post's sitemap `lastmod` and the feed's `lastBuildDate` (§7). Lists, order, the feed's `pubDate` and the link-preview cards use `date` only |
 | `toc` (optional) | `true` for "On this page" in the right track (§6); left out or `false`, the post has none, and from 1024px its title block and column are centred in the frame instead (§5, PostColumn). `true` with no `##` section fails the build |
 | `draft` (optional) | `true` keeps the post out of the built site (pages, lists, links, feed, sitemap). `pnpm dev` shows it |
-| `tags` | At least one, each a slug from `src/content/tags.json` (`robotics`, `reinforcement-learning`), never shown on a page. They rank "Keep reading", and reach the page head, the structured data and the feed as their labels (§7) |
+| `related` (optional) | Up to two slugs of other posts, which "Keep reading" suggests first, in this order (§5) |
 | `excerpt` | List rows, the post's lead, the meta description, the feed's description. At most 160 characters, what search results show of a description |
 | `cover` (optional) | `src` (`"../../assets/covers/<slug>.jpg"`), `alt` (describes the image; `""` when the caption says it all, and then `caption` is required; never a copy of the caption) and `caption` |
 
@@ -36,7 +36,7 @@ The slug is the file name without `.md`. It is the URL (`/writing/<slug>/`) and 
 - The file name is a slug: lowercase words joined by single hyphens.
 - A post that isn't a draft isn't dated in the future (a day ahead passes, for an author east of UTC); the same for `updated`.
 - Titles are unique, whatever the case or spacing.
-- Every tag is in `src/content/tags.json`, one object from a tag's slug to its label (`"reinforcement-learning": "Reinforcement Learning"`). A post writes the slug; a tag the list lacks (a label written in place of its slug included) fails the build, which lists the slugs there are and says to add the tag to the file if it is new. This is what gives a tag one spelling, because "Keep reading" counts only identical tags. The list is checked for one thing: no label is blank. The list is read afresh by `pnpm dev`, so an added tag works without a restart.
+- Each slug in `related` is another post's, and a post that isn't a draft names no draft. (The schema refuses a third slug, or one listed twice.)
 - A cover is a landscape image at least 1600×1000 and 16:9 or wider (so 1778×1000 is the smallest 16:9 one): the page crops it to 16:9 on phones and 21:9 on wide screens, and the structured data lists 16:9, 4:3 and square crops of it (§7), which are never upscaled.
 - A post's file name is also the name of its link-preview card (§7), so it can't be `home`, `writing` or `about`, which are the pages' cards. The build says so.
 
@@ -80,7 +80,7 @@ Ask before using anything else: it needs design first.
 
 - **dateLabel** `Jun 4, 2026`: `en-US`, short month, in UTC, for `date` and for `updated`. `<time datetime>` is the ISO day. There is no reading time: a post shows its date and nothing else about its length.
 - **Order**: newest first by `date`, then by slug.
-- **Keep reading**: the 2 other posts sharing the most tags; ties go to the newer post. With no other post, only the "All writing" link.
+- **Keep reading**: 2 other posts, those `related` names first, in its order, then the newest of the rest. With no other post, only the "All writing" link.
 
 `tests/golden/expected.ts` is the table of expected values for the frozen fixture posts: golden tests check it on the rendered pages.
 
@@ -158,7 +158,7 @@ Kept as built: 44px hit targets (`--hit`, `.fv-hit44`), the skip link, the `--ri
   - **Person**: `@id`, name, `url` (the About page, the page that identifies the author), jobTitle, `image` (the portrait, a 400×500 JPEG from `getImage()`) and `sameAs` (the footer's profiles, then the research profiles: Google Scholar and ResearchGate), from `SITE`.
   - **Home**: an `@graph` of one WebSite (`@id`, name, `alternateName` the domain, url: where search engines read the site name, so it matches the wordmark and `og:site_name`) and the Person.
   - **About**: a ProfilePage whose `mainEntity` is the Person.
-  - **BlogPosting**: `headline`, `description`, `datePublished`, `dateModified`, `url`, `image`, `keywords` (the labels of the post's tags, in order) and `author` (the Person by `@id`, with its name and the About page's url).
+  - **BlogPosting**: `headline`, `description`, `datePublished`, `dateModified`, `url`, `image` and `author` (the Person by `@id`, with its name and the About page's url).
     - **Dates**: `datePublished` is `date`, `dateModified` is `updated ?? date` (always there), both full ISO 8601 with a time zone, at midnight UTC (`2026-06-04T00:00:00+00:00`), the day the byline shows. `article:published_time` and `article:modified_time` carry the same strings.
     - **Images**: a post with a cover lists three crops of it (16:9 at 1200×675, 4:3 at 1200×900, 1:1 at 1000×1000, JPEG, `fit: "cover"`, never upscaled: §4), then the social card; a post without a cover lists the card alone.
   - **Every date signal agrees on the day**: the byline `<time>`s, the Writing list's row, the structured data, `article:*_time`, the sitemap's `lastmod` and the feed's `pubDate`.
@@ -167,11 +167,10 @@ Kept as built: 44px hit targets (`--hit`, `.fv-hit44`), the skip link, the `--ri
   - **Look.** One template (`template.ts`), a night scene: a deep indigo ground with fifteen sparse stars and the rim of a planet, edged in clay, whose top is inside the bottom band; the TV mark peeking in at the top right (300px, bleeding off the corner); the wordmark at the top left, `FrancescoVezzi` as the header draws it, in Nunito 800 44px and the night scene's `--accent-ink`; the title in Lora 500 80px (line-height 1.1, at most two lines in 1040px, balanced), and for a post its date in Google Sans 32px. The frame is an even 80px at the top and sides, every text node sets its line height, and the title block sits on the bottom edge, so the last line lands in the same place on every card. The bottom 128px stay empty, where X prints the page's title. The colours are hex copies of tokens in `tokens.css` (the title and the TV from the light theme, the sky and the wordmark from the night scene), held to them by a test; the planet and the date line are in no token.
   - **Guards**: a post title with a character Lora lacks (an arrow, a Greek letter, an emoji, Cyrillic, CJK) fails `getPosts()` first, in `pnpm dev` too and for drafts, naming the file and the code point. In the build itself, a character Lora and Google Sans lack that gets past that fails it, naming the card, and so does a card that isn't 1200×630 or is over 300 KB (WhatsApp drops it).
 - **Icons** (`src/lib/mark/icons.ts`, served by `src/pages/favicon.svg.ts`, `favicon.ico.ts` and `assets/[icon].png.ts`): drawn by the build from the TV mark, in its colours (`src/lib/mark/colors.ts`, held to the tokens by a test). There is nothing in `public/` to keep in step with it. `/favicon.svg` is the mark alone, at any size. The PNGs are of two kinds: the mark alone on transparent, filling its square (the 32 and 48px tab icons and the 192px one), and a tile, the mark on the page's colour with an 11% margin (the 180px icon for iOS, which fills transparency with black, and the manifest's 512px one). `/favicon.ico` holds the 32 and 48px images, for a crawler that asks for it blindly. `tests/build/icons.spec.ts` checks what the head names against what is served, and `tests/unit/link-preview-cards.spec.ts` holds the colours to the tokens.
-- **Tags** reach the head as `article:tag`, one `<meta>` per label in the post's order, on posts only. There is no `<meta name="keywords">`: search engines ignore it.
 - **Sitemap and robots**: `@astrojs/sitemap`, with no 404 entry. A post's entry has a `lastmod`, the day its page gives as `article:modified_time` (`updated ?? date`), read from the built page by `src/lib/sitemap.ts`; the other pages have none, because a date nobody keeps true is ignored once it proves wrong. `public/robots.txt` is `User-agent: *`, `Allow: /`, `Sitemap: https://francescovezzi.com/sitemap-index.xml`.
 - **Redirects**: `public/_redirects` keeps every published address working (301, both spellings); `docs/testing.md`.
 - **RSS** (`src/pages/rss.xml.ts`, `@astrojs/rss`):
-  - `description` is the excerpt; `<category>` is one label per tag; `content` is the full post as plain HTML that reads without CSS, rendered from `entry.body` with the feed pipeline, never `entry.rendered.html`, which carries the site chrome.
+  - `description` is the excerpt; `content` is the full post as plain HTML that reads without CSS, rendered from `entry.body` with the feed pipeline, never `entry.rendered.html`, which carries the site chrome.
   - Code titles become `<p><code>title</code></p>` before the `pre`; `class`, `id` and `data-*` are dropped; `href` and `src` are absolute.
   - The cover comes first, as `<figure><img alt><figcaption>`, a 1200px JPEG at an absolute URL.
   - The channel has `<language>en</language>`, `lastBuildDate` (the newest `updated ?? date` of any post: an update changes the feed's content, never an item's `pubDate` or guid, so readers don't announce the post again) and `atom:link rel="self"`.
@@ -190,7 +189,7 @@ What has to hold before a change ships, and what checks it:
 
 - `pnpm verify` passes and `pnpm build` prints no warnings. The second is enforced: `pnpm build` fails on a warning (`scripts/build.ts`), and `verify` and CI build through it.
 - Every layout looks as the golden screenshots, at 320, 375, 768, 840 and 1280px in the light appearance and at 375px in the dark one (`tests/golden/visual.spec.ts`), and passes axe in both, on every page (`tests/golden/layouts/accessibility.spec.ts`).
-- The derived values of §4 reproduce on the frozen posts (`tests/golden/post-table.spec.ts`, `tests/golden/lists.spec.ts`), but for the lists' caps and Keep reading's ranking, which two posts can't show (docs/decisions.md, "Two published fixtures").
+- The derived values of §4 reproduce on the frozen posts (`tests/golden/post-table.spec.ts`, `tests/golden/lists.spec.ts`), but for the lists' caps and Keep reading's order, which two posts can't show (docs/decisions.md, "Two published fixtures").
 - `dist/` ships no framework runtime, and its JavaScript (theme.js, the header, footer, post and TOC scripts and their helpers) fits a byte budget (`tests/build/client-js.spec.ts`).
 - Keyboard: the skip link lands on `<main>`, every control shows an unclipped focus ring, a TOC jump moves focus to its heading (the `skip-link` and `focus` specs, and `post-toc-jumps` in `tests/golden/browsers`).
 - A published address is a page or a redirect (`astro build` checks `public/_redirects`, `tests/build/redirects.spec.ts` what the server answers, and `pnpm test:published` the live sitemap, as the last step of `pnpm verify`).

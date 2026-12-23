@@ -23,23 +23,15 @@ function post(id: string, changes: Partial<PostFacts> = {}): PostFacts {
     title: `Title of ${id}`,
     date: new Date("2026-05-01"),
     draft: false,
-    tags: ["robotics"],
+    related: [],
     toc: false,
     sections: 0,
     ...changes,
   };
 }
 
-/** The tags posts may use in these tests */
-const TAGS = {
-  robotics: "Robotics",
-  "reinforcement-learning": "Reinforcement Learning",
-  cpp: "C++",
-};
-
 const CONTEXT: RuleContext = {
   today: TODAY,
-  tags: TAGS,
   // Lora's own ranges, the ones the build uses: what a title may hold is the font's, not made up
   titleCharacters: titleCharacters(),
 };
@@ -54,7 +46,7 @@ test("posts that follow the rules have no problems", () => {
 
 test("a draft is held to the same rules, so `pnpm dev` says so", () => {
   expect(
-    check([post("a", { draft: true, tags: ["x"], title: "Sim→Real" })]),
+    check([post("a", { draft: true, related: ["x"], title: "Sim→Real" })]),
   ).toHaveLength(2);
 });
 
@@ -115,38 +107,30 @@ test.describe("titles", () => {
   });
 });
 
-test.describe("tags", () => {
-  test("a tag that isn't in the list is refused, naming the post, the file and the choices", () => {
-    expect(check([post("a", { tags: ["robotcs"] })])).toEqual([
-      'src/content/writing/a.md: the tag "robotcs" isn\'t in src/content/tags.json. Use one of robotics, reinforcement-learning, cpp, or add it to src/content/tags.json',
+test.describe("related posts", () => {
+  test("may name other published posts, and a draft may name a draft", () => {
+    expect(
+      check([
+        post("a", { related: ["b"] }),
+        post("b", { related: ["a"] }),
+        post("c", { draft: true, related: ["a", "d"] }),
+        post("d", { draft: true }),
+      ]),
+    ).toEqual([]);
+  });
+
+  test("a slug no post has, or the post itself, is refused, naming the file", () => {
+    expect(check([post("a", { related: ["typo", "a"] })])).toEqual([
+      'src/content/writing/a.md: related names "typo", but there is no src/content/writing/typo.md',
+      'src/content/writing/a.md: related names "a", which is this post',
     ]);
   });
 
-  test("a label written in place of its slug is refused too, so a tag has one spelling", () => {
-    for (const tag of ["Robotics", "Reinforcement Learning", "C++"]) {
-      expect(check([post("a", { tags: [tag] })]), tag).toEqual([
-        expect.stringContaining(`the tag "${tag}" isn't in`),
-      ]);
-    }
-  });
-
-  test("every unknown tag of a post is reported", () => {
-    expect(check([post("a", { tags: ["x", "robotics", "y"] })])).toHaveLength(
-      2,
-    );
-  });
-
-  test("a name that Object has is not a tag", () => {
-    expect(check([post("a", { tags: ["constructor"] })])).toHaveLength(1);
-  });
-
-  test("a blank label in the list is reported with the posts' problems", () => {
-    const problems = checkPosts([post("a")], {
-      ...CONTEXT,
-      tags: { ...TAGS, blank: " " },
-    });
-    expect(problems).toEqual([
-      'src/content/tags.json: the label of "blank" is blank',
+  test("a published post can't name a draft, which the built site leaves out", () => {
+    expect(
+      check([post("a", { related: ["b"] }), post("b", { draft: true })]),
+    ).toEqual([
+      'src/content/writing/a.md: related names "b", which is a draft, left out of the built site',
     ]);
   });
 });

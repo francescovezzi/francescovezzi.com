@@ -61,10 +61,6 @@ export function readFeed(xml: string): Feed {
     items: named(channel, "item").map((item) => ({
       ...fields(item, ["title", "link", "guid", "pubDate", "description"]),
       permaLink: child(item, "guid")?.getAttribute("isPermaLink") ?? null,
-      // The <category> elements in order, joined by ", "
-      categories: named(item, "category")
-        .map((category) => category.textContent)
-        .join(", "),
       content: child(item, "encoded", CONTENT)?.textContent ?? null,
     })),
   };

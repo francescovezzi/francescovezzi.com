@@ -18,7 +18,6 @@ export interface ExpectedPost {
   /** The day of the last update as `<time datetime>` has it. A post that has none shows one date. */
   updated?: string;
   updatedLabel?: string;
-  tags: readonly string[];
   /** The `##` sections "On this page" lists. Empty when the post doesn't ask for one (`toc: true`). */
   toc: readonly string[];
   /** The cover's caption. A post without one has no cover. */
@@ -39,7 +38,7 @@ export const PLAIN = "the-cost-of-cleverness";
 
 /**
  * The post that uses every designed block at its edges (docs/testing.md), with a cover, a TOC, an
- * update and two tags, and the one a post page's shared behaviours are driven on: what it passes,
+ * update, and the one a post page's shared behaviours are driven on: what it passes,
  * any other post passes
  */
 export const KITCHEN_SINK = "kitchen-sink";
@@ -66,7 +65,6 @@ export const POSTS: readonly ExpectedPost[] = [
     title: "The cost of cleverness",
     date: "2026-05-18",
     dateLabel: "May 18, 2026",
-    tags: ["software-engineering"],
     toc: [],
     keepReading: [KITCHEN_SINK],
   },
@@ -77,8 +75,6 @@ export const POSTS: readonly ExpectedPost[] = [
     dateLabel: "Feb 14, 2026",
     updated: "2026-06-12",
     updatedLabel: "Jun 12, 2026",
-    // Neither in the list's order (tags.json) nor in alphabetical order, so the order shows
-    tags: ["web", "systems"],
     toc: KITCHEN_SINK_SECTIONS,
     caption:
       "A cover caption long enough to wrap onto a second line on a phone, so its line height and its distance from the text are both on show.",
@@ -87,8 +83,7 @@ export const POSTS: readonly ExpectedPost[] = [
 ];
 
 /**
- * The draft among the fixture posts. It is newer than every published post and shares a tag with
- * each, so a leak would show on Home, in the feed and in Keep reading.
+ * The draft among the fixture posts. It is newer than every published post, so a leak would show on Home, in the feed and in Keep reading.
  */
 export const DRAFT = {
   slug: "unpublished-draft",

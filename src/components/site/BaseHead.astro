@@ -38,8 +38,6 @@ interface Indexed extends Common {
     publishedTime?: string | undefined;
     /** Articles only: the day of the last change, or of publication when there is none: the same format */
     modifiedTime?: string | undefined;
-    /** Articles only: the names of the article's tags */
-    tags?: readonly string[] | undefined;
   };
   /** schema.org data, rendered as JSON-LD */
   structuredData?: Record<string, unknown> | undefined;
@@ -96,9 +94,6 @@ const robots = props.noindex ? "noindex" : "max-image-preview:large";
     {social.modifiedTime && (
       <meta property="article:modified_time" content={social.modifiedTime} />
     )}
-    {social.tags?.map((tag) => (
-      <meta property="article:tag" content={tag} />
-    ))}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image:alt" content={social.image.alt} />
   </>

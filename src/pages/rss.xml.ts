@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getImage } from "astro:assets";
-import { getPosts, postTagLabels } from "@/lib/collection";
+import { getPosts } from "@/lib/collection";
 import { renderFeedHtml, type FeedCover } from "@/lib/markdown/feed";
 import { lastChanged, postBody, postPath, type Post } from "@/lib/posts";
 import { absoluteUrl } from "@/lib/seo";
@@ -40,7 +40,6 @@ export const GET: APIRoute = async () => {
           link: path,
           pubDate: post.data.date,
           description: post.data.excerpt,
-          categories: postTagLabels(post),
           content: renderFeedHtml(postBody(post), {
             url: new URL(path, SITE.url),
             cover: await feedCover(post),

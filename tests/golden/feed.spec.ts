@@ -18,13 +18,11 @@ import { POSTS } from "./expected";
 
 /**
  * Evens out what may differ: whitespace around and between tags, and the hash in a cover's file
- * name. The categories are left out: they are the labels of the live tag list, which tags.spec.ts
- * checks against it, so a relabelled tag doesn't touch this file.
+ * name.
  */
 function comparable(item: Fields): Fields {
   return {
     ...item,
-    categories: "",
     content:
       item.content
         ?.trim()

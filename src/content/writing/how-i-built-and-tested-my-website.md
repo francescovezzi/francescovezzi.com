@@ -2,7 +2,6 @@
 title: "How I built and tested my website"
 date: 2026-12-10
 updated: 2026-12-22
-tags: ["software-engineering", "web"]
 excerpt: "How I built my website as a non-frontend engineer."
 toc: true
 ---

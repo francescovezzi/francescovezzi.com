@@ -20,7 +20,7 @@ src/
   pages/          routes only: load posts with getPosts(), compose layouts and components
   layouts/        page shells (BaseLayout: head, skip link, header, main, footer)
   components/     .astro components: site/ (head, header, footer), posts/ (lists, dates, TOC, post body), ui/ (generic pieces)
-  content/        posts as Markdown (writing/); tags.json (the tags posts may use); schema in src/content.config.ts
+  content/        posts as Markdown (writing/); schema in src/content.config.ts
   assets/         processed at build time: images (astro:assets), icons/ (SVG, shared with the Markdown pipeline)
   styles/         global.css (the entry: cascade layers), tokens.css (the design's values), fonts.css, prose.css (post pages)
   scripts/        browser-only modules (theme.js, toc.ts, copy and anchor helpers)
