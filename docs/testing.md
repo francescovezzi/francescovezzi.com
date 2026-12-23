@@ -15,12 +15,15 @@ A test lets you change the code without fear. So it must watch the one thing a c
 
 ## Two lines of defence
 
-Cloudflare deploys the `release` branch, which CI moves to a commit of `main` only after `pnpm verify` and the published-URL check pass. It builds with `astro build` alone, and `release` could be moved by hand, so what must hold in production still lives **in the build**, and the tests prove behaviour on top of it.
+Cloudflare deploys the `release` branch, which CI moves to a commit of `main` only after `pnpm verify` and the published-URL check pass. It builds with `astro build` alone, and the ruleset that guards `release` is a setting that can be switched off, so what must hold in production still lives **in the build**, and the tests prove behaviour on top of it.
 
 - **First line, the build, refuses a bad post.** The frontmatter schema, the rules across posts, the Markdown guard and the heading checks fail `astro build`, naming the file, line and what to fix (`docs/spec.md` §4). A broken post can't deploy, whether or not anyone ran the tests.
 - **Second line, `pnpm verify`, refuses a warning and proves the site works.** `pnpm build` runs `astro build` through `scripts/build.ts`, which fails when it prints a warning (a line Astro tags `[WARN]`, or anything on stderr), so `verify`, which builds through it, stops on a warning the way it stops on a failing test. Cloudflare runs `astro build` alone, so only this line catches a warning. `verify` also runs everything below except the checks that need the network (published URLs, the live site). CI runs it, followed by the published-URL check, and it runs locally on demand. The pre-push hook runs neither: it only scans for secrets.
 
-Settings outside this repo make the second line binding: Cloudflare's production branch is `release`, and on GitHub a ruleset requires the `verify` check on pull requests into `main`. The author can bypass it and push straight to `main`; production still waits for CI.
+Settings outside this repo make the second line binding. Cloudflare's production branch is `release`, and GitHub has two rulesets:
+
+- **`main`** requires the `verify` check on pull requests. The author can bypass it and push straight to `main`; production still waits for CI.
+- **`release`** requires the `verify` check, with GitHub Actions as its source, and blocks force pushes and deletion. Nobody is on its bypass list, so a push by mistake of an unverified commit is rejected, while CI's push of the commit it just verified goes through. "Restrict updates" stays off, as it would stop CI too. It asks only for the check, not that the commit is on `main`: a pull request's commit that passed could still be pushed by hand. To take production back, revert on `main` or roll back in Cloudflare.
 
 ## The layers
 
