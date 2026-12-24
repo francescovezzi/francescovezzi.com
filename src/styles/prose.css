@@ -181,19 +181,42 @@
     color: var(--accent-ink);
   }
 
-  /* :::pullquote, the author's own line: a <p>, not a <blockquote>. Italic, so it reads as a quote and not as a larger paragraph */
+  /*
+   * :::pullquote, the author's own line: a <p>, not a <blockquote>. Italic, so it reads as a quote and
+   * not as a larger paragraph, and one step above the body, so it doesn't compete with a heading. No
+   * rule: a clay sparkle in the indent marks it, centred on the first line (half its line height down).
+   */
   .fv-prose > .fv-pullquote {
+    position: relative;
+    max-width: 30em;
     padding: 0 0 0 var(--s-6);
     margin: var(--s-8) 0;
     font-family: var(--font-display);
-    font-size: var(--d-4);
+    font-size: var(--d-pq);
     font-style: italic;
     font-weight: 500;
-    line-height: 1.42;
-    letter-spacing: -0.01em;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
     color: var(--text);
     text-wrap: balance;
-    border-left: 2px solid var(--border);
+  }
+
+  .fv-prose > .fv-pullquote::before {
+    position: absolute;
+    top: calc(0.725em - 0.275em);
+    left: 0;
+    width: 0.55em;
+    height: 0.55em;
+    content: "";
+    background: var(--accent);
+    clip-path: var(--sparkle);
+  }
+
+  @media (forced-colors: active) {
+    .fv-prose > .fv-pullquote::before {
+      forced-color-adjust: none;
+      background: var(--system-text);
+    }
   }
 
   /* Lists: a custom bullet. list-style: none makes Safari drop list semantics, so the pipeline adds role="list" */

@@ -62,7 +62,7 @@
     /* Hover and press chip behind icon buttons; reads on --bg and --bg-alt */
     --chip: oklch(21.89% 0.0065 78.18deg / 6%);
 
-    /* The four-point star of the night skies (Star.astro): the one shape a sparkle is cut to (`clip-path`) */
+    /* The four-point star of the night skies (Star.astro) and the pull quote: the one shape a sparkle is cut to (`clip-path`) */
     --sparkle: polygon(
       50% 0,
       62% 38%,
@@ -73,6 +73,9 @@
       0 50%,
       38% 38%
     );
+
+    /* The reader's own text colour under forced colours, for a shape drawn as a background */
+    --system-text: CanvasText;
 
     /* How far a link fades while it is pressed */
     --pressed-opacity: 0.6;
@@ -184,17 +187,17 @@
      * d-1 grows only while the reading column does (34px at 542px to 46px at 734px, where the
      * column stops at 640px), so a title breaks at the same words from 542px up.
      * d-3: 24→29 from about 700px, post h2; stays 1.4× or more below the title on phones.
-     * d-4: 21→25 from about 750px, pull quote, footer statement.
      * d-list: the title of a Home row, 20→22px in step with the column, a step under d-intro.
      * d-intro: the Lora 400 intros (Home's, Writing's h1): 22px on phones, 24px from 800px.
+     * d-pq: 20→22px, the pull quote: one step above t-read, well under a heading.
      * d-h3: a post's `###`, 1.125× t-read (20.25→22.5px), so it follows the reading size. A Lora like
      * the h2, which is 1.19 to 1.29× it, and a step over the body, so it never reads as bold.
      */
     --d-1: clamp(2.125rem, 6.27vw, 2.875rem); /* 34→46: page title */
     --d-3: clamp(1.5rem, 1.1rem + 1.6vw, 1.8125rem);
-    --d-4: clamp(1.3125rem, 1rem + 1.2vw, 1.5625rem);
     --d-list: clamp(1.25rem, 3vw, 1.375rem);
     --d-intro: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
+    --d-pq: clamp(1.25rem, 1.1rem + 0.45vw, 1.375rem);
     --d-5: 1.25rem; /* 20: Writing's index titles, Keep reading, Home's greeting */
     --d-h3: calc(var(--t-read) * 1.125);
 

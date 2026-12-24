@@ -49,7 +49,7 @@ What the build refuses is fixed by `tests/unit/post-markdown.spec.ts`, and what 
 | paragraph | text | `<p>` |
 | section | `## …` · `### …` | `div.fv-anchor-h.fv-h2` (`.fv-h3`) › `h2[id][tabindex=-1]` (h3 gets no tabindex), then `span.fv-anchor-glue` › nbsp + `a.fv-anchor.fv-hit44` (link icon + check icon) |
 | list | `- item` | `ul[role=list] > li` |
-| pull quote | `:::pullquote` … `:::` | `p.fv-pullquote`, not `<blockquote>`: it's the author's own line |
+| pull quote | `:::pullquote` … `:::` | `p.fv-pullquote`, not `<blockquote>`: it's the author's own line. One or two lines: a longer aside is a paragraph, practical side information a note |
 | note | `:::note` … `:::` | `div.fv-note` › `strong.fv-note-label` "Note" + the content. Not `<aside>`: no extra landmark |
 | code | ` ```py title="gae.py" ` | `div.fv-code` › `div.fv-code-bar` (`span.fv-code-title` if titled + Copy button) + `pre.fv-code-scroll[tabindex=0][role=region][aria-label]` › `code` |
 | link · code | `[…](…)` · `` `…` `` | `a.fv-link` / plain `<code>`. A link to another site (an address starting `http://`, `https://` or `//`) also gets `target="_blank"`, `rel="noopener noreferrer"` and a visually hidden " (opens in new tab)" last inside it, as **ExternalLink** does (§5) |

@@ -35,6 +35,8 @@ Then write a reverse outline for yourself: the post's thesis in one sentence, th
 - **Point**: the title, excerpt and opening say what the post is and why to read it; the ending delivers it. Title and excerpt still match the body.
 - **Flow**: each section has one job, in an order that builds: context before detail, a term defined before it is used. Each paragraph has one idea, with its point early, and the step from one paragraph or section to the next is visible. Flag repetition, misplaced material, sections to merge, split or reorder.
 - **Headings**: `##`/`###` nest logically, say what the section holds, and read well alone (with `toc: true` they are the "On this page" list).
+  - Flag a `##` followed immediately by a `###`, with no text between: suggest a sentence or two that introduces the section, or removing one of the two headings.
+- **Pull quotes**: flag one that closes a section when the next pull quote is close enough for the two to compete for the reader's attention. Suggest which to keep, and making the other plain text or moving it away.
 - **Balance**: from the word counts, flag a section far longer or shorter than its peers, or whose size doesn't match its importance.
 - **Coherence**: no contradictions in claims, numbers, names, tense or point of view; one term per thing; a claim about this site matches the repo (a command, a file, a count).
 - **Clarity**: vague claims, missing context, unexplained jargon or acronyms, a list that should be prose (or the reverse).
