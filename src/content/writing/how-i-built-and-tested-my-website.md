@@ -1,8 +1,9 @@
 ---
 title: "How I built and tested my website"
 date: 2026-12-10
-updated: 2026-12-22
-excerpt: "How I built my website as a non-frontend engineer."
+updated: 2026-12-23
+related: ["this-website-is-open-source", "why-i-built-my-website"]
+excerpt: "How I built my website with an AI agent as a non-frontend engineer, and the harness, tests and CI that kept it on track."
 toc: true
 ---
 
@@ -50,41 +51,74 @@ After the agent completed the job, I executed some test audits and simplified th
 
 ### Keeping the agent on track
 
+To keep the agent on track I set up a **harness**, everything around the model that makes it behave as you would expect. It covers what the model knows, what it can do and how its output is checked.
+
 The agent starts every session without memory of the previous one, so what it needs to know lives in the repository. A `CLAUDE.md` file at the root describes the project and points to three documents:
 - `decisions.md`: so that the agent knows why something is the way it is, which helps with consistency and with auditing changes, so as not to repeat previously discarded design choices. Basically, this file is a super simple agent memory.
 - `spec.md`: the specs the agent should make sure are respected and verified
 - `testing.md`: containing my testing philosophy, which puts more weight on end-to-end tests of what visitors see
 
+### Rules and skills
+
+The agent's context is limited, so it shouldn't load everything at once. A **rule** is a set of constraints tied to some files. It lives in `.claude/rules/` and is loaded only when the agent works on those files. I have five:
+- `content`: the text is mine, so the agent doesn't rewrite it unless I ask
+- `markdown`: how posts are processed, and what makes the build fail
+- `styles`: design values and CSS conventions, with no inline styles
+- `client-scripts`: keep the JavaScript small and safe
+- `tests`: test what a visitor sees, and never weaken a test to make it pass
+
+A **skill** is a procedure tied to a task. It lives in `.claude/skills/` and is loaded only when the task calls for it. I have two:
+- `review-post`: I'm not a native English speaker, so it checks the logic and structure of a post first, then the language, and it doesn't edit anything unless I ask.
+- `manual-checks`: Lighthouse, structured data and feed validation. They need the network and sometimes a human, so I run them by hand before a release.
+
+### Letting the agent run free
+
+Inside the sandbox, I let the agent do pretty much anything it wants. The sandbox is a Docker container that runs as a non-root user. I don't give it GitHub authentication, so it can't push to my repository and change the deployed website on its own.
+
+:::pullquote
+I'd rather let the agent run free in a controlled environment than restrict it in a potentially dangerous one.
+:::
+
 ## How I knew it worked
 
-I have added several test layers. Given the way I am using agentic programming the code is not fully under my control, so I have put more effort into the testing setup:
+I have added several test layers. Given the way I am using agentic programming, the code is not fully under my control, so I have put more effort into the testing setup. It's more than a site like this needs, and as a solo developer it would be too much of a burden, but with agentic programming it's now affordable.
+
+I prefer end-to-end (e2e) tests on final behavior rather than many low-level tests of very small units. So the principle behind my test setup is to **test the site, not the code**. A test does what a visitor might do, such as opening a page, clicking a button or pressing a key, and checks what they would see. This way the agent can change how something works under the hood without touching the tests, and if a test fails, something a visitor cares about has probably changed. These are the layers:
 
 - **static checks**: formatter, linters and the type-checker
-- **unit tests** to check that broken posts actually fail the Astro build, also working as documentation for the LLM
-- **end-to-end tests** on the built site in a real browser, Chromium and WebKit, on desktop and phone-sized screens: every page, the head, that it loads under its content security policy without a violation, the theme, the keyboard (my favorite layer)
-- **security headers**, checked in the build and again on the live site
-- **golden screenshots**, compared pixel by pixel, of one page per layout at several widths
-- **accessibility checks** with axe on every page, in light and dark, on phone and desktop
+- **unit tests**: to check that broken posts actually fail the Astro build, also working as documentation for the LLM
+- **end-to-end tests**: on the built site in a real browser, Chromium and WebKit, on desktop and phone-sized screens, covering every page, the head, that it loads under its content security policy without a violation, the theme, the keyboard (my favorite layer)
+- **security headers**: checked in the build and again on the live site
+- **golden screenshots**: compared pixel by pixel, of one page per layout at several widths
+- **accessibility checks**: with axe on every page, in light and dark, on phone and desktop
+- **link check**: every link between my pages, and to a section of a page, must lead somewhere
+- **published addresses**: every page on the live site must still exist or have a redirect, so renaming or deleting a post can't break someone else's link
+
+The golden screenshots are also how I review visual changes. If a pixel moves, the test fails and shows me the expected image, the actual one and the difference. I look at them and either accept the new screenshot or ask the agent to fix the change. This lets me keep control of how the site looks without reading all the code.
+
+Nothing strictly enforces the `tests` rule against weakening a test, so I always check the changes to the tests before pushing.
 
 ## Shipping it
 
 ### Deploying
 
-At the moment I go serverless with Cloudflare, with an automatic workflow tied to my GitHub repository.
+At the moment I go serverless with Cloudflare: the site is just static files on Cloudflare Workers.
 
-Pushing to `main` deploys the site as static files on Cloudflare Workers.
+Pushing to `main` doesn't deploy it directly. CI runs the full checks first, and only if they are green does it move a `release` branch to that commit. Cloudflare deploys from `release`, so a commit that fails the checks never reaches the website. Once the new version is live, the smoke tests run against the real site. The same push also starts a separate workflow that checks the links to other sites, without blocking the deploy.
 
 ### CI
 
-I am a solo developer, so I don't really need a super strict system (even though I like them). I rely on:
-- a Git pre-push hook
-- tests on PRs before merging
-- a link check over the built pages
-- a check, before every deploy, that each address the live site lists in its sitemap is still a page or has a redirect, so renaming or deleting a post can't break an existing link
-- smoke tests on the deployed website, also run daily
-- a check on the links to other sites, after every merge to `main` and weekly: they break without any change of mine, so it is a workflow of its own and a flaky server never turns the CI red
+I had some fun setting it up. Here is what guards production:
 
-The full CI also runs weekly, to catch environment drift (fresh images and no cache).
+- **secret scan**: a Git pre-push hook stops a leaked key or token before it leaves my computer
+- **full checks**: every pull request and push to `main` runs all the test layers, in the same Docker image I develop in
+- **smoke tests**: the live website is checked after every deploy and once a day
+- **external links**: links to other sites are checked after every push to `main` and weekly; they can break without any change of mine, so they never block a deploy
+- **weekly run**: the full checks run again from fresh images and with no cache, to catch changes in the environment
+
+:::pullquote
+For a one-person website, all these test layers, the CI and the release branch are overkill, and I know it. But I like complex systems that scale and keep complexity under control, like the ones in big companies, so I built one here too.
+:::
 
 ## Agentic programming in a non-expert domain
 
