@@ -98,17 +98,13 @@ The golden screenshots are also how I review visual changes. If a pixel moves, t
 
 Nothing strictly enforces the `tests` rule against weakening a test, so I always check the changes to the tests before pushing.
 
-## Shipping it
-
-### Deploying
+## CI and deployment
 
 At the moment I go serverless with Cloudflare: the site is just static files on Cloudflare Workers.
 
 Pushing to `main` doesn't deploy it directly. CI runs the full checks first, and only if they are green does it move a `release` branch to that commit. Cloudflare deploys from `release`, so a commit that fails the checks never reaches the website. Once the new version is live, the smoke tests run against the real site. The same push also starts a separate workflow that checks the links to other sites, without blocking the deploy.
 
-### CI
-
-I had some fun setting it up. Here is what guards production:
+I had some fun setting up CI. Here is what guards production:
 
 - **secret scan**: a Git pre-push hook stops a leaked key or token before it leaves my computer
 - **full checks**: every pull request and push to `main` runs all the test layers, in the same Docker image I develop in
@@ -116,9 +112,7 @@ I had some fun setting it up. Here is what guards production:
 - **external links**: links to other sites are checked after every push to `main` and weekly; they can break without any change of mine, so they never block a deploy
 - **weekly run**: the full checks run again from fresh images and with no cache, to catch changes in the environment
 
-:::pullquote
-For a one-person website, all these test layers, the CI and the release branch are overkill, and I know it. But I like complex systems that scale and keep complexity under control, like the ones in big companies, so I built one here too.
-:::
+For a one-person website, all these test layers, the CI and the release branch are **overkill**, and I know it. But I like complex systems that scale and keep complexity under control, like the ones in big companies, so I built one here too.
 
 ## Agentic programming in a non-expert domain
 
