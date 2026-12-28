@@ -6,7 +6,7 @@
 
 The source of [francescovezzi.com](https://francescovezzi.com), my personal website and blog where I mainly talk about physical AI, reinforcement learning and software engineering.
 
-It's a static site built with [Astro](https://astro.build): no UI framework, a few kilobytes of JavaScript, and a strict Content Security Policy. I'm a robotics and ML engineer, not a frontend one, so I built it with an AI coding agent and put my effort into the specs, docs and tests that keep it correct. The code, the tests, the CI and those docs are all here, and [How I built and tested my website](https://francescovezzi.com/writing/how-i-built-and-tested-my-website/) tells the story.
+It's a static site built with [Astro](https://astro.build): no UI framework, a few kilobytes of JavaScript, and a strict Content Security Policy. I'm a robotics and ML engineer, not a frontend one, so I built it with an AI coding agent and put my effort into the specs, docs and tests that keep it correct. The code, the tests, the CI and those docs are all here, and [How I built my website](https://francescovezzi.com/writing/how-i-built-and-tested-my-website/) tells the story, while [An overkill harness for a small website](https://francescovezzi.com/writing/an-overkill-harness-for-a-small-website/) covers how I keep the agent on track.
 
 This is my site, not a theme or a starter. But the code is MIT: read it, borrow from it, or fork it and make your own (see [Make it your own](#make-it-your-own)). What's personal to me, such as my name, the posts, the portrait and the TV mark, isn't covered by that license (see [License](#license)).
 

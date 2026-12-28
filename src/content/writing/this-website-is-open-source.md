@@ -1,9 +1,9 @@
 ---
 title: "This website is open source"
 date: 2026-12-17
-updated: 2026-12-22
-related: ["how-i-built-and-tested-my-website", "why-i-built-my-website"]
-excerpt: "What I think about open source and why I decided to share my website's code"
+updated: 2026-12-28
+related: ["an-overkill-harness-for-a-small-website", "why-i-built-my-website"]
+excerpt: "What I think about open source and why I decided to share my website's code."
 toc: false
 ---
 
@@ -21,7 +21,7 @@ Every project that is shared adds something that everybody can use, learn from a
 
 One person who inspires me is [Antirez](https://antirez.com/), the Italian developer who created Redis. He has shared a lot of his work as open source, which has had a real positive impact on society, and I admire that.
 
-Open source also played a fundamental role in training LLMs, like the one that helped me build this website. LLMs are a strong example of how much open source has accelerated progress.
+Open source also played a fundamental role in training LLMs, like the one that helped me [build this website](/writing/how-i-built-and-tested-my-website/). LLMs are a strong example of how much open source has accelerated progress.
 
 I used open source during my university studies and thesis, I still use it in my job, and this website is built on it. I've taken a lot from it, so making my website open source feels like a fair way to return the favor. I romantically believe in all this.
 
@@ -29,7 +29,7 @@ I used open source during my university studies and thesis, I still use it in my
 
 **Visibility** comes first. My work now lives in two places, this website and GitHub, and each one links to the other. People might find me through either one, or cite my posts. It's one of the reasons [I wanted a website](/writing/why-i-built-my-website/) in the first place: to let people know who I am, and hopefully connect with people who share my interests.
 
-**Credibility** comes from being fully transparent and showing you exactly what I did and how I did it. In [how I built and tested this website](/writing/how-i-built-and-tested-my-website/) I describe how I work, and the repository shows whether I actually do it. An LLM agent wrote most of the code, so what you can judge is not my typing but how I direct and verify an agent. That is the harness: the sandbox it works in, the docs and rules it reads, the test layers and the CI. I think this is where most of the value is, more than in the code itself.
+**Credibility** comes from being fully transparent and showing you exactly what I did and how I did it. In [a post about my harness](/writing/an-overkill-harness-for-a-small-website/) I describe how I work, and the repository shows whether I actually do it. An LLM agent wrote most of the code, so what you can judge is not my typing but how I direct and verify an agent. That is the harness: the sandbox it works in, the docs and rules it reads, and the layers of checks. CI then makes sure nothing that fails them gets deployed. I think this is where most of the value is, more than in the code itself.
 
 ## Before you go
 
