@@ -50,7 +50,7 @@ export function personSchema(image: string) {
     ...authorReference(),
     jobTitle: SITE.jobTitle,
     image,
-    sameAs: [...SITE.profiles, ...SITE.researchProfiles].map(
+    sameAs: [...SITE.profiles, ...SITE.sameAsOnlyProfiles].map(
       (profile) => profile.url,
     ),
   };

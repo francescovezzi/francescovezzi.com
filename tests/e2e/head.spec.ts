@@ -17,7 +17,7 @@ const PERSON = {
   ...AUTHOR,
   jobTitle: SITE.jobTitle,
   image: expect.stringMatching(/^https:\/\/francescovezzi\.com\/.+\.jpg$/),
-  sameAs: [...SITE.profiles, ...SITE.researchProfiles].map(({ url }) => url),
+  sameAs: [...SITE.profiles, ...SITE.sameAsOnlyProfiles].map(({ url }) => url),
 };
 
 /** The structured data a page carries: Home the site and its author, About a profile of the author */

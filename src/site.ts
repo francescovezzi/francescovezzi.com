@@ -30,12 +30,12 @@ export const SITE = {
   /** Where the footer's "Open source :)" goes: the site's repository. */
   repo: "https://github.com/francescovezzi/francescovezzi.com",
   /**
-   * Research profiles: the Person `sameAs` only, not the footer, which is how a visitor reaches the
-   * author (docs/decisions.md, "Google Scholar and ResearchGate are in `sameAs`, not the footer").
-   * About links the paper itself. No link check opens these: lychee skips the JSON-LD, and
-   * lychee.toml excludes both sites. Open one by hand when you add or change it.
+   * Profiles for the Person `sameAs` only, not the footer, which is how a visitor reaches the
+   * author (docs/decisions.md, "Google Scholar, ResearchGate and X are in `sameAs`, not the
+   * footer"). No link check opens these, since lychee skips the JSON-LD: open one by hand when you
+   * add or change it.
    */
-  researchProfiles: [
+  sameAsOnlyProfiles: [
     {
       label: "Google Scholar",
       url: "https://scholar.google.com/citations?user=b-0WxYAAAAAJ",
@@ -44,6 +44,7 @@ export const SITE = {
       label: "ResearchGate",
       url: "https://www.researchgate.net/profile/Francesco-Vezzi-2",
     },
+    { label: "X", url: "https://x.com/francesco_vezzi" },
   ],
 } as const;
 
