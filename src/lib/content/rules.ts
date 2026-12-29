@@ -2,6 +2,7 @@ import { isoDate, MS_PER_DAY } from "@/lib/day";
 import {
   COVER_CROPS,
   COVER_MIN_WIDTH,
+  FIGURE_MIN_WIDTH,
   PAGE_CARD_KEYS,
   POSTS_DIR,
 } from "@/site";
@@ -36,6 +37,11 @@ export interface PostFacts {
   related: readonly string[];
   /** The size of the cover image, when the post has one */
   cover?: { width: number; height: number } | undefined;
+  /**
+   * The width of each image the post's figures name, by the path the Markdown gives it: none for
+   * a path that is no figure image (src/lib/figure-images.ts)
+   */
+  figures?: readonly { src: string; width: number | undefined }[] | undefined;
   /** Whether the post asks for "On this page" (`toc: true`) */
   toc: boolean;
   /** How many `##` sections the body has: the entries "On this page" would list */
@@ -102,9 +108,31 @@ function postProblems(
       `${file(post.id)}: the cover is ${post.cover.width}×${post.cover.height}. Use a landscape image at least ${COVER_MIN_WIDTH}px wide and ${COVER_MIN_HEIGHT}px tall, and 16:9 or wider (the smallest 16:9 is ${COVER_MIN_WIDTH_AT_16_9}×${COVER_MIN_HEIGHT}): the page crops it to 16:9 and 21:9, and search engines get a square crop`,
     );
   }
+  problems.push(...figureProblems(post));
   problems.push(...emptyToc(post));
 
   return problems;
+}
+
+/**
+ * A figure's image is a JPEG, PNG, WebP or AVIF file of the figures folder. It fills the column,
+ * which is `FIGURE_MIN_WIDTH` px wide: a source under that would be stretched. One at twice that
+ * is sharp on a high-density screen too, but a narrower one is only a little soft there.
+ */
+function figureProblems(post: PostFacts): string[] {
+  return (post.figures ?? []).flatMap(({ src, width }) => {
+    if (width === undefined) {
+      return [
+        `${file(post.id)}: the figure ${src} is not an image the build takes: a figure's image is a JPEG, PNG, WebP or AVIF file in src/assets/posts/<slug>/, and the file has to be there (a GIF or an SVG isn't designed)`,
+      ];
+    }
+    if (width < FIGURE_MIN_WIDTH) {
+      return [
+        `${file(post.id)}: the figure ${src} is ${width}px wide. Use one at least ${FIGURE_MIN_WIDTH}px wide, the column's width: a narrower one would be stretched (${FIGURE_MIN_WIDTH * 2}px is sharp on a high-density screen too)`,
+      ];
+    }
+    return [];
+  });
 }
 
 /** "On this page" lists the `##` sections: a table of contents with nothing in it is a mistake, not an empty box */

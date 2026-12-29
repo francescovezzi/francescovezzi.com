@@ -20,6 +20,20 @@ async function render(markdown: string) {
   return renderer.render(markdown, { fileURL: FILE });
 }
 
+// A figure's image has to exist, so these posts sit beside the fixture site's figures
+const FIXTURE_POST = pathToFileURL(
+  join(process.cwd(), "tests/golden/site/content/writing/test.md"),
+);
+const IMAGE = "../../assets/posts/kitchen-sink/learning-curve.png";
+
+/** A figure block with the attributes as written, and the caption lines if any */
+const figure = (attributes: string, ...caption: string[]) =>
+  [`:::figure{${attributes}}`, ...caption, ":::"].join("\n");
+
+async function renderFigure(markdown: string) {
+  return renderer.render(markdown, { fileURL: FIXTURE_POST });
+}
+
 test("a list keeps role=list, which Safari drops under list-style: none", async () => {
   expect((await render("- One\n- Two")).code).toContain('<ul role="list">');
 });
@@ -77,7 +91,11 @@ const UNDESIGNED: [name: string, markdown: string, error: string][] = [
   ],
   ["a blockquote", "> Quoted", "test.md:1:1: Blockquotes"],
   ["a table", "| a | b |\n| - | - |\n| 1 | 2 |", "test.md:1:1: Tables"],
-  ["an image", "![Alt](/x.png)", "test.md:1:1: Images"],
+  [
+    "an image in Markdown's own syntax",
+    "![Alt](/x.png)",
+    "test.md:1:1: A picture in the text is a :::figure block",
+  ],
   ["a footnote", "Text[^1]\n\n[^1]: Note.", "test.md:1:5: Footnotes"],
   ["raw HTML", "<div>Raw</div>", "test.md:1:1: Raw HTML"],
   ["inline HTML", "A <b>bold</b> move", "test.md:1:3: Raw HTML"],
@@ -186,6 +204,132 @@ test.describe("undesigned Markdown fails the build", () => {
       await expect(render(markdown)).rejects.toThrow(error);
     });
   }
+});
+
+/** A `:::figure` the author got wrong, and what the build tells them */
+const BAD_FIGURES: [name: string, markdown: string, error: string][] = [
+  [
+    "attributes broken over two lines, which the parser then doesn't read",
+    `:::figure{src="${IMAGE}"\n alt="Alt"}\n:::`,
+    "Keep the {attributes} on the line of `:::figure`",
+  ],
+  [
+    "a figure with no attributes",
+    ":::figure\n:::",
+    'test.md:1:1: `:::figure` needs src="…"',
+  ],
+  [
+    "an image on another site",
+    figure(`src="https://example.com/x.png" alt="Alt"`),
+    "written relative to the post (../../assets/posts/<slug>/jump.png), not https://example.com/x.png",
+  ],
+  [
+    "a file name with a space, which the address would escape",
+    figure(`src="../../assets/posts/kitchen-sink/my chart.png" alt="Alt"`),
+    `a figure's file name has lowercase letters, digits, "-", "_" and "." only: ../../assets/posts/kitchen-sink/my chart.png has another character`,
+  ],
+  [
+    "a file name in capitals, which a camera writes (IMG_1234.JPG)",
+    figure(`src="../../assets/posts/kitchen-sink/IMG_1234.JPG" alt="Alt"`),
+    "kitchen-sink/IMG_1234.JPG has another character. Rename the file and write its new path",
+  ],
+  [
+    "an image that isn't there",
+    figure(`src="../../assets/posts/kitchen-sink/missing.png" alt="Alt"`),
+    "the figure's image ../../assets/posts/kitchen-sink/missing.png doesn't exist: there is no file at tests/golden/site/assets/posts/kitchen-sink/missing.png",
+  ],
+  [
+    "no alt text",
+    figure(`src="${IMAGE}"`, "A caption."),
+    '`:::figure` needs alt="…": what the image shows, or alt="" when the caption says it all',
+  ],
+  [
+    'alt "" and no caption',
+    figure(`src="${IMAGE}" alt=""`),
+    'A figure with alt "" needs a caption: without alt text, the caption is what describes it',
+  ],
+  [
+    "an attribute besides src and alt",
+    figure(`src="${IMAGE}" alt="Alt" class="wide"`),
+    "takes the attributes src and alt and no others, but has `class`",
+  ],
+  [
+    "a double quote inside alt, which ends it early",
+    figure(`src="${IMAGE}" alt="The "best" run"`),
+    "A double quote inside alt ends it early: use a single quote or a curly one instead",
+  ],
+  [
+    "a caption of two paragraphs",
+    figure(`src="${IMAGE}" alt="Alt"`, "One.", "", "Two."),
+    "`:::figure` holds its caption, one paragraph, and nothing else",
+  ],
+  [
+    "a list instead of a caption",
+    figure(`src="${IMAGE}" alt="Alt"`, "- One"),
+    "`:::figure` holds its caption, one paragraph, and nothing else",
+  ],
+];
+
+test.describe("a figure the author got wrong fails the build", () => {
+  for (const [name, markdown, error] of BAD_FIGURES) {
+    test(name, async () => {
+      await expect(renderFigure(markdown)).rejects.toThrow(error);
+    });
+  }
+
+  test("and the message names the line of the figure, not of the post's start", async () => {
+    await expect(
+      renderFigure(`Some text.\n\n${figure('src="../../x.png" alt="Alt"')}`),
+    ).rejects.toThrow("test.md:3:1:");
+  });
+});
+
+test.describe("a figure the design covers", () => {
+  // What the page shows for each, besides the figure itself
+  const FIGURES: [name: string, markdown: string, shows: string[]][] = [
+    [
+      "with a caption",
+      figure(`src="${IMAGE}" alt="Alt"`, "A caption."),
+      ["<figcaption>A caption.</figcaption>"],
+    ],
+    [
+      'with alt "" and a caption that says it all',
+      figure(`src="${IMAGE}" alt=""`, "A caption."),
+      ["<figcaption>A caption.</figcaption>"],
+    ],
+    [
+      "whose caption has a link, code and emphasis",
+      figure(
+        `src="${IMAGE}" alt="Alt"`,
+        "**Figure 1.** The *run*, `pnpm dev` and [a source](https://example.com/).",
+      ),
+      [
+        "<figcaption>",
+        "<em>run</em>",
+        "pnpm dev</code>",
+        'href="https://example.com/"',
+      ],
+    ],
+    [
+      "whose alt runs over two lines",
+      figure(`src="${IMAGE}" alt="Two\n lines"`),
+      ["Two lines"],
+    ],
+  ];
+
+  for (const [name, markdown, shows] of FIGURES) {
+    test(name, async () => {
+      const { code } = await renderFigure(markdown);
+      expect(code).toContain('<figure class="fv-figure">');
+      for (const html of shows) expect(code).toContain(html);
+    });
+  }
+
+  test("with no caption, has no figcaption", async () => {
+    const { code } = await renderFigure(figure(`src="${IMAGE}" alt="Alt"`));
+    expect(code).toContain('<figure class="fv-figure">');
+    expect(code).not.toContain("<figcaption");
+  });
 });
 
 test.describe("headings and links in a post", () => {

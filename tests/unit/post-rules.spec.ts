@@ -209,6 +209,59 @@ test.describe("covers", () => {
   });
 });
 
+test.describe("figures", () => {
+  const withFigure = (width: number) =>
+    check([
+      post("a-post", {
+        figures: [{ src: "../../assets/posts/a-post/jump.png", width }],
+      }),
+    ]);
+
+  test("one as wide as the column fits, whatever its height", () => {
+    expect(withFigure(640)).toEqual([]);
+    expect(withFigure(4000)).toEqual([]);
+  });
+
+  test("a path that is no figure image (a GIF, an SVG, a file outside the figures' folder) is refused, and the message names the file and the figure", () => {
+    expect(
+      check([
+        post("a-post", {
+          figures: [
+            { src: "../../assets/posts/a-post/jump.gif", width: undefined },
+          ],
+        }),
+      ]),
+    ).toEqual([
+      "src/content/writing/a-post.md: the figure ../../assets/posts/a-post/jump.gif is not an image the build takes: a figure's image is a JPEG, PNG, WebP or AVIF file in src/assets/posts/<slug>/, and the file has to be there (a GIF or an SVG isn't designed)",
+    ]);
+  });
+
+  test("a post with no figure has nothing to check", () => {
+    expect(check([post("a"), post("b", { figures: [] })])).toEqual([]);
+  });
+
+  test("a narrower one would be stretched, and the message names the file, the image and the width to use", () => {
+    expect(withFigure(639)).toEqual([
+      "src/content/writing/a-post.md: the figure ../../assets/posts/a-post/jump.png is 639px wide. Use one at least 640px wide, the column's width: a narrower one would be stretched (1280px is sharp on a high-density screen too)",
+    ]);
+  });
+
+  test("each narrow figure is listed, and the wide ones beside it are not", () => {
+    const problems = check([
+      post("a-post", {
+        figures: [
+          { src: "../../assets/posts/a-post/one.png", width: 500 },
+          { src: "../../assets/posts/a-post/two.png", width: 1920 },
+          { src: "../../assets/posts/a-post/three.png", width: 639 },
+        ],
+      }),
+    ]);
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain("one.png is 500px wide");
+    expect(problems[1]).toContain("three.png is 639px wide");
+  });
+});
+
 test.describe("'On this page'", () => {
   test("a post that asks for it with no ## section to list is refused, and the message names the file", () => {
     expect(check([post("a-post", { toc: true, sections: 0 })])).toEqual([

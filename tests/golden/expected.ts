@@ -22,6 +22,11 @@ export interface ExpectedPost {
   toc: readonly string[];
   /** The cover's caption. A post without one has no cover. */
   caption?: string;
+  /**
+   * The figures in the text (`:::figure`, docs/spec.md §4), in order: the alt text and the
+   * caption as it reads, which a figure may not have
+   */
+  figures?: readonly { alt: string; caption?: string }[];
   /** The posts "Keep reading" links to, in order */
   keepReading: readonly string[];
 }
@@ -78,6 +83,14 @@ export const POSTS: readonly ExpectedPost[] = [
     toc: KITCHEN_SINK_SECTIONS,
     caption:
       "A cover caption long enough to wrap onto a second line on a phone, so its line height and its distance from the text are both on show.",
+    figures: [
+      {
+        alt: "A line chart of reward against training steps: the blue curve climbs steeply and then levels off, while the orange one climbs slowly and stays below it.",
+        caption:
+          "Figure 1. A caption long enough to wrap onto several lines on a phone, with emphasis, inline code and a link, so its line height and its distance from the picture are both on show.",
+      },
+      { alt: "A second chart on a taller sheet, in the same two colours." },
+    ],
     keepReading: [PLAIN],
   },
 ];

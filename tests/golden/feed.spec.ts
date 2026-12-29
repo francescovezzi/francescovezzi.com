@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { readFeed, type Fields } from "../shared/feed";
 import { FEED_GOLDEN } from "../shared/fixtures";
 import {
@@ -65,7 +66,7 @@ test("the feed matches rss.golden.xml", async ({ page, request }) => {
   }
 });
 
-test("the feed's covers load as JPEGs that a reader on another origin may embed", async ({
+test("the feed's pictures, covers and figures, load as JPEGs that a reader on another origin may embed", async ({
   page,
   request,
 }) => {
@@ -73,20 +74,60 @@ test("the feed's covers load as JPEGs that a reader on another origin may embed"
     readFeed,
     await (await request.get("/rss.xml")).text(),
   );
-  const covers = feed.items.flatMap(
-    (item) => /<img [^>]*\bsrc="([^"]+)"/.exec(item.content ?? "")?.[1] ?? [],
+  const pictures = feed.items.flatMap((item) =>
+    Array.from(
+      (item.content ?? "").matchAll(/<img [^>]*\bsrc="([^"]+)"/g),
+      (match) => match[1] ?? "",
+    ),
   );
-  expect(covers, "a cover in the feed for each post that has one").toHaveLength(
-    POSTS.filter(({ caption }) => caption !== undefined).length,
+  const expected = POSTS.reduce(
+    (count, { caption, figures = [] }) =>
+      count + (caption === undefined ? 0 : 1) + figures.length,
+    0,
   );
+  expect(
+    pictures,
+    "a picture in the feed for each cover and each figure",
+  ).toHaveLength(expected);
 
-  for (const cover of new Set(covers)) {
-    await test.step(cover, async () => {
-      const response = await request.get(new URL(cover).pathname);
+  for (const picture of new Set(pictures)) {
+    await test.step(picture, async () => {
+      const response = await request.get(new URL(picture).pathname);
       expect(response.status()).toBe(200);
       expect(response.headers()["content-type"]).toBe("image/jpeg");
       expect(response.headers()["cache-control"]).toBe(IMMUTABLE_CACHE);
       expectSecurityHeaders(response, FEED_IMAGE_HEADERS);
     });
+  }
+});
+
+test("a figure with a transparent background is white in the feed, not black", async ({
+  page,
+  request,
+}) => {
+  const feed = await page.evaluate(
+    readFeed,
+    await (await request.get("/rss.xml")).text(),
+  );
+  // JPEG has no transparency: left alone, the chart's margin would be black and its dark lines lost
+  const transparent = POSTS.flatMap(({ figures = [] }) => figures).find(
+    ({ caption }) => caption === undefined,
+  );
+  const content = feed.items.map((item) => item.content ?? "").join("\n");
+  const tag = content
+    .split(/(?=<img )/)
+    .find((html) => transparent && html.includes(transparent.alt));
+  const src = /\bsrc="([^"]+)"/.exec(tag ?? "")?.[1];
+  expect(src, "the transparent figure in the feed").toBeDefined();
+
+  const { data, info } = await sharp(
+    await (await request.get(new URL(src ?? "").pathname)).body(),
+  )
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const offset = (20 * info.width + 20) * info.channels;
+  // JPEG is lossy: white to within a few levels
+  for (const channel of data.subarray(offset, offset + 3)) {
+    expect(channel).toBeGreaterThanOrEqual(250);
   }
 });

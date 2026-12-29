@@ -12,19 +12,38 @@ export interface FeedCover {
   caption?: string | undefined;
 }
 
+/** A figure's image as the feed carries it: a JPEG, with its size */
+export interface FeedFigure {
+  /** The image URL, root-relative or absolute */
+  src: string;
+  width: number;
+  height: number;
+}
+
 /**
  * A post as the RSS feed carries it (docs/spec.md §7): plain HTML that reads without CSS, with the
  * cover first, every URL absolute, and no class, id or data-*. It renders the Markdown
- * itself, because Astro's rendered HTML carries the site chrome.
+ * itself, because Astro's rendered HTML carries the site chrome. `figures` has the feed's image
+ * of each figure, by the path the Markdown gives it: a figure without one fails the render.
  */
 export function renderFeedHtml(
   markdown: string,
-  { url, cover }: { url: URL; cover?: FeedCover | undefined },
+  {
+    url,
+    cover,
+    figures = new Map(),
+  }: {
+    url: URL;
+    cover?: FeedCover | undefined;
+    figures?: ReadonlyMap<string, FeedFigure> | undefined;
+  },
 ): string {
   return markdownToHtml(markdown, {
     features,
     mdastPlugins: postSyntax,
     hastPlugins: [
+      // Before the cover, whose image is not a figure's
+      feedFigureImages(figures),
       cover && coverFigure(cover),
       plainCodeBlocks,
       plainAttributes(url),
@@ -45,6 +64,28 @@ function coverFigure(cover: FeedCover) {
             : []),
         ]),
       );
+    },
+  });
+}
+
+/** A figure's image is the feed's own JPEG, with the size that keeps a reader from jumping */
+function feedFigureImages(figures: ReadonlyMap<string, FeedFigure>) {
+  return defineHastPlugin({
+    name: "fv-feed-figures",
+    element: {
+      filter: ["img"],
+      visit(img, ctx) {
+        const { src } = img.properties;
+        const image = typeof src === "string" ? figures.get(src) : undefined;
+        if (!image) {
+          throw new Error(
+            `the feed has no image for the figure ${String(src)}`,
+          );
+        }
+        ctx.setProperty(img, "src", image.src);
+        ctx.setProperty(img, "width", image.width);
+        ctx.setProperty(img, "height", image.height);
+      },
     },
   });
 }

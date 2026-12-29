@@ -2,13 +2,18 @@ import rss from "@astrojs/rss";
 import type { APIRoute } from "astro";
 import { getImage } from "astro:assets";
 import { getPosts } from "@/lib/collection";
-import { renderFeedHtml, type FeedCover } from "@/lib/markdown/feed";
+import { figureImages } from "@/lib/figure-images";
+import {
+  renderFeedHtml,
+  type FeedCover,
+  type FeedFigure,
+} from "@/lib/markdown/feed";
 import { lastChanged, postBody, postPath, type Post } from "@/lib/posts";
 import { absoluteUrl } from "@/lib/seo";
 import { ROUTES, SITE } from "@/site";
 
-/** The width of a cover in the feed */
-const FEED_COVER_WIDTH = 1200;
+/** The width of a cover and the widest a figure is in the feed: a narrower figure keeps its own, never upscaled */
+const FEED_IMAGE_WIDTH = 1200;
 
 /** The RSS feed (docs/spec.md §7): every post in full, newest first. */
 export const GET: APIRoute = async () => {
@@ -43,6 +48,7 @@ export const GET: APIRoute = async () => {
           content: renderFeedHtml(postBody(post), {
             url: new URL(path, SITE.url),
             cover: await feedCover(post),
+            figures: await feedFigures(post),
           }),
         };
       }),
@@ -50,13 +56,40 @@ export const GET: APIRoute = async () => {
   });
 };
 
+/**
+ * The figures as JPEGs, which every feed reader can show, by the path the Markdown gives each
+ * (docs/spec.md §7). A figure with a transparent background is flattened onto white, the sheet it
+ * sits on in the page: JPEG has no transparency, and a flattened one would be black.
+ */
+async function feedFigures(post: Post): Promise<Map<string, FeedFigure>> {
+  const images = await figureImages(post);
+  const figures = await Promise.all(
+    [...images].map(async ([src, image]) => {
+      // The posts' rules have refused a figure with no image: getPosts() ran first
+      if (!image) throw new Error(`${post.id}: no image for the figure ${src}`);
+      const { src: feedSrc, attributes } = await getImage({
+        src: image,
+        width: Math.min(FEED_IMAGE_WIDTH, image.width),
+        format: "jpg",
+        background: "#fff",
+      });
+      const { width, height } = attributes;
+      if (typeof width !== "number" || typeof height !== "number") {
+        throw new Error(`${post.id}: no size for the figure ${src}`);
+      }
+      return [src, { src: feedSrc, width, height }] as const;
+    }),
+  );
+  return new Map(figures);
+}
+
 /** The cover as a JPEG, which every feed reader can show (docs/spec.md §7) */
 async function feedCover(post: Post): Promise<FeedCover | undefined> {
   const { cover } = post.data;
   if (!cover) return undefined;
   const image = await getImage({
     src: cover.src,
-    width: FEED_COVER_WIDTH,
+    width: FEED_IMAGE_WIDTH,
     format: "jpg",
   });
   return { src: image.src, alt: cover.alt, caption: cover.caption };

@@ -1,6 +1,7 @@
 import { getCollection, render } from "astro:content";
 import { assertPosts } from "@/lib/content/rules";
 import { buildDay } from "@/lib/day";
+import { figureImages } from "@/lib/figure-images";
 import { titleCharacters } from "@/lib/og/engine";
 import { newestFirst, sectionHeadings, type Post } from "@/lib/posts";
 
@@ -24,10 +25,17 @@ export function getPosts(): Promise<Post[]> {
 
 async function loadPosts(): Promise<Post[]> {
   const posts = await getCollection("writing");
-  const sections = await Promise.all(
+  const read = await Promise.all(
     posts.map(async (post) => {
       const { headings } = await render(post);
-      return sectionHeadings(headings).length;
+      const images = await figureImages(post);
+      return {
+        sections: sectionHeadings(headings).length,
+        figures: [...images].map(([src, image]) => ({
+          src,
+          width: image?.width,
+        })),
+      };
     }),
   );
   assertPosts(
@@ -40,7 +48,8 @@ async function loadPosts(): Promise<Post[]> {
       related: data.related,
       cover: data.cover?.src,
       toc: data.toc,
-      sections: sections[index] ?? 0,
+      sections: read[index]?.sections ?? 0,
+      figures: read[index]?.figures ?? [],
     })),
     { today: buildDay(), titleCharacters: titleCharacters() },
   );

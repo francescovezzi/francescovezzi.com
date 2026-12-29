@@ -44,6 +44,11 @@
 <li>An item with <code>inline code</code>, a <a href="https://francescovezzi.com/writing/">link that is long enough to wrap onto a second line</a> and plain words after it.</li>
 <li>An item that holds a long identifier: <code>an_identifier_that_is_much_too_long_to_fit_on_one_line_of_a_phone_screen_without_wrapping</code>.</li>
 </ul>
+<p>A figure is a picture with an optional caption, and it fills the column.</p>
+<figure><img src="https://francescovezzi.com/_astro/learning-curve.HASH.jpg" alt="A line chart of reward against training steps: the blue curve climbs steeply and then levels off, while the orange one climbs slowly and stays below it." width="1200" height="675"><figcaption><strong>Figure 1.</strong> A caption long enough to wrap onto several lines on a phone, with <em>emphasis</em>, <code>inline code</code> and <a href="https://francescovezzi.com/writing/">a link</a>, so its line height and its distance from the picture are both on show.</figcaption></figure>
+<p>A figure may have no caption. The next one is taller, and has none.</p>
+<figure><img src="https://francescovezzi.com/_astro/evaluation.HASH.jpg" alt="A second chart on a taller sheet, in the same two colours." width="1200" height="900"></figure>
+<p>The text carries on after a figure with the gap a paragraph has.</p>
 <h3>Example</h3>
 <p>The first sub-section called Example. A sub-section has a link icon but no place in the table of contents.</p>
 <h2>The <code>gae()</code> function and its code</h2>

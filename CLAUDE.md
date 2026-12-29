@@ -21,10 +21,10 @@ src/
   layouts/        page shells (BaseLayout: head, skip link, header, main, footer)
   components/     .astro components: site/ (head, header, footer), posts/ (lists, dates, TOC, post body), ui/ (generic pieces)
   content/        posts as Markdown (writing/); schema in src/content.config.ts
-  assets/         processed at build time: images (astro:assets), icons/ (SVG, shared with the Markdown pipeline)
+  assets/         processed at build time: images (astro:assets: covers/, and posts/<slug>/ for a post's figures), icons/ (SVG, shared with the Markdown pipeline)
   styles/         global.css (the entry: cascade layers), tokens.css (the design's values), fonts.css, prose.css (post pages)
   scripts/        browser-only modules (theme.js, toc.ts, copy and anchor helpers)
-  lib/            build-time TypeScript: collection.ts (getPosts), content/ (post rules), markdown/ (the pipeline), mark/ (the TV mark, drawn once; the icons come from it), og/ (link-preview cards), satori-tree.ts (shared by og/ and mark/), seo.ts, sitemap.ts, redirects*.ts (the `_redirects` check the build runs)
+  lib/            build-time TypeScript: collection.ts (getPosts), content/ (post rules), markdown/ (the pipeline), mark/ (the TV mark, drawn once; the icons come from it), og/ (link-preview cards), satori-tree.ts (shared by og/ and mark/), figure-images.ts (the image files behind a post's figures), seo.ts, sitemap.ts, redirects*.ts (the `_redirects` check the build runs), unused-pictures.ts (drops the pictures no page uses from the build)
   site.ts         site constants: name, URL, routes, reserved ids, social image size
   env.d.ts        global types (window.FVTheme)
 public/           served as-is: manifest, robots.txt, _headers, _redirects (the OG cards and the icons are generated, see src/lib/og and src/lib/mark)
@@ -33,7 +33,7 @@ tests/            unit/ and content/ (Node), build/ and e2e/ (the built site), g
 docs/             spec.md, testing.md, decisions.md
 ```
 
-- Import with `@/…` (maps to `src/`) instead of climbing out with `../../`. Modules that `astro.config.ts` loads (`src/lib/markdown/`, `src/lib/redirects*.ts`, `src/lib/sitemap.ts`, `src/site.ts`) import each other relatively.
+- Import with `@/…` (maps to `src/`) instead of climbing out with `../../`. Modules that `astro.config.ts` loads (`src/lib/markdown/`, `src/lib/redirects*.ts`, `src/lib/sitemap.ts`, `src/lib/unused-pictures.ts`, `src/site.ts`) import each other relatively.
 - One component per repeated pattern, owning its markup, scoped styles and script. Props get a typed `Props` (an interface, or a type that extends the root element's attributes).
 - Build-time code (`src/lib/`, frontmatter) never touches the DOM. Browser code (`src/scripts/`, `<script>`) never imports build-time modules: it reads what it needs from the markup (`data-*` attributes).
 - Pages get posts through `getPosts()`, never `getCollection` directly: it runs the rules across posts and leaves drafts out of the build.

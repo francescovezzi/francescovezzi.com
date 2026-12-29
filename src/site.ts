@@ -112,6 +112,30 @@ export const COVER_CROPS = [
   { width: 1000, height: 1000 },
 ] as const;
 
+/** The format the post page serves a figure in (docs/spec.md §8) */
+export const FIGURE_FORMAT = "webp";
+
+/**
+ * The widths the post page serves a figure at (docs/spec.md §8): the reading column is 640px
+ * (`--measure-prose`), so one to two times that: a laptop, a phone and a high-density screen
+ * (a 3x phone draws the column narrower than 640px, and 1280px is sharp there too). A source
+ * narrower than one is served at its own width, never upscaled.
+ */
+export const FIGURE_WIDTHS = [640, 960, 1280] as const;
+
+/**
+ * The narrowest figure the build accepts: the column's own width, the smallest the page serves.
+ * Narrower, it would be stretched on every screen. A figure between this and the widest served
+ * is sharp on a standard screen and a little soft on a high-density one.
+ */
+export const FIGURE_MIN_WIDTH = FIGURE_WIDTHS[0];
+
+/**
+ * What the browser reads to pick a width: the column is `--measure-prose` (40rem) from the
+ * 700px window up, and about the window's width below it (docs/spec.md §8)
+ */
+export const FIGURE_SIZES = "(min-width: 700px) 40rem, 100vw";
+
 /**
  * The names of the pages' link-preview cards (src/lib/og). A post's card is named after its
  * slug, so a post can't be called one of these.

@@ -38,6 +38,7 @@ The slug is the file name without `.md`. It is the URL (`/writing/<slug>/`) and 
 - Titles are unique, whatever the case or spacing.
 - Each slug in `related` is another post's, and a post that isn't a draft names no draft. (The schema refuses a third slug, or one listed twice.)
 - A cover is a landscape image at least 1600×1000 and 16:9 or wider (so 1778×1000 is the smallest 16:9 one): the page crops it to 16:9 on phones and 21:9 on wide screens, and the structured data lists 16:9, 4:3 and square crops of it (§7), which are never upscaled.
+- A figure's image is at least 640px wide, the width of the column it fills, so it is never stretched (§8 has the widths it is served at). One 1280px wide, twice the column, is also sharp on a high-density screen; a narrower one is a little soft there. Only the width is checked: a figure may be any height, and a tall one is as tall as its ratio.
 - A post's file name is also the name of its link-preview card (§7), so it can't be `home`, `writing` or `about`, which are the pages' cards. The build says so.
 
 ### Body syntax → HTML
@@ -50,6 +51,7 @@ What the build refuses is fixed by `tests/unit/post-markdown.spec.ts`, and what 
 | section | `## …` · `### …` | `div.fv-anchor-h.fv-h2` (`.fv-h3`) › `h2[id][tabindex=-1]` (h3 gets no tabindex), then `span.fv-anchor-glue` › nbsp + `a.fv-anchor.fv-hit44` (link icon + check icon) |
 | list | `- item` | `ul[role=list] > li` |
 | pull quote | `:::pullquote` … `:::` | `p.fv-pullquote`, not `<blockquote>`: it's the author's own line. One or two lines: a longer aside is a paragraph, practical side information a note |
+| figure | `:::figure{src="…" alt="…"}` + caption + `:::` | `figure.fv-figure` › `img` (+ `figcaption` with the caption's inline Markdown: emphasis, code and links). See **Figures** below |
 | note | `:::note` … `:::` | `div.fv-note` › `strong.fv-note-label` "Note" + the content. Not `<aside>`: no extra landmark |
 | code | ` ```py title="gae.py" ` | `div.fv-code` › `div.fv-code-bar` (`span.fv-code-title` if titled + Copy button) + `pre.fv-code-scroll[tabindex=0][role=region][aria-label]` › `code` |
 | link · code | `[…](…)` · `` `…` `` | `a.fv-link` / plain `<code>`. A link to another site (an address starting `http://`, `https://` or `//`) also gets `target="_blank"`, `rel="noopener noreferrer"` and a visually hidden " (opens in new tab)" last inside it, as **ExternalLink** does (§5) |
@@ -57,17 +59,34 @@ What the build refuses is fixed by `tests/unit/post-markdown.spec.ts`, and what 
 Only these are designed. The build fails, naming file, line and column, on:
 
 - `#` (a post's title is its only h1) and `####` or deeper; a `###` before any `##`;
-- tables, ordered and task lists, loose lists, nested content in a list item, blockquotes, images, footnotes, raw HTML, horizontal rules, strikethrough;
+- tables, ordered and task lists, loose lists, nested content in a list item, blockquotes, images written as `![](…)` (a picture is a `:::figure`), footnotes, raw HTML, horizontal rules, strikethrough;
 - any other directive (Sätteri drops them silently), including a stray `:word` in prose: write `10\:30`;
+- a `:::figure` that is not as **Figures** says below;
 - a code block without a language or with options other than a title;
 - a link to the site's own domain by its full address: write `/about/`;
 - a link to another site inside a heading: the heading's text is also its "On this page" entry, which would read "(opens in new tab)". Put the link in the paragraph below.
 
 Ask before using anything else: it needs design first.
 
+### Figures
+
+A picture in the text is a `:::figure` block: its image and alt text as attributes, its caption, if it has one, inside.
+
+```text
+:::figure{src="../../assets/posts/<slug>/jump.png" alt="What the picture shows"}
+**Figure 1.** The caption, which may have *emphasis*, `code` and [links](/about/).
+:::
+```
+
+- **`src`** is the image's path from the post, to a JPEG, PNG, WebP or AVIF file in `src/assets/posts/<slug>/` (beside the covers' `src/assets/covers/`; the fixture site keeps its own next to its posts). The build refuses a path to another site or from the site's root, a file name with anything but lowercase letters, digits, `-`, `_` and `.`, a file that isn't there, and a file the build doesn't take as a figure's image: another format (GIF and SVG aren't designed) or one outside that folder. A picture in that folder that no published post names (a draft's, one a deleted post left) is not in the built site. Name the folder after the post: a deleted post takes it with it.
+- **`alt`** describes what the picture shows, for someone who can't see it, and is on one line with the other attributes (a long alt may run over lines only inside its quotes; a double quote in it ends it, so use ' or “ ”). `alt=""` is for a picture the caption says it all about, and then the caption is required.
+- **The caption** is one paragraph, optional, left as the author wrote it (`**Figure 1.**` is a habit, not a rule: nothing numbers figures).
+- **The look**: the picture is as wide as the reading column and as tall as its ratio makes it, on `--paper` (white in both appearances, so a transparent figure can be read in the dark one), with a one-pixel edge and `--r-md` corners. The caption is the cover's: `--t-4`, `--muted`, at most a line of text wide, `--s-3` under the picture. The figure has the margin a code block has (`--s-7`), and takes the gap of its heading when it follows one. On paper it doesn't split across pages.
+- Its size is in the rules across posts (§4), how it is served in §8 and its place in the feed in §7.
+
 ### Pipeline
 
-`src/lib/markdown/`, one module per job, plugins for Sätteri (remark and rehype don't run): `features` (parsing options shared by the site and the feed), `syntax-guard`, `blocks` (`:::note`, `:::pullquote`), `site-chrome` (heading links, the code bar, list roles, the new tab of a link to another site; site only), `site` (what `astro.config.ts` uses), `feed` (plain HTML for RSS), with `code`, `errors`, `hast`, `icons` and `links` as helpers.
+`src/lib/markdown/`, one module per job, plugins for Sätteri (remark and rehype don't run): `features` (parsing options shared by the site and the feed), `syntax-guard`, `blocks` (`:::note`, `:::pullquote`, `:::figure`), `site-chrome` (heading links, the code bar, list roles, the new tab of a link to another site, how a figure's image is delivered; site only), `site` (what `astro.config.ts` uses), `feed` (plain HTML for RSS), with `code`, `errors`, `figure` (what a `:::figure` may say), `hast`, `icons` and `links` as helpers.
 
 - Heading ids use github-slugger (Astro's default), from `satteriHeadingIdsPlugin()`, which runs before `site-chrome`.
 - The page owns the ids in `PAGE_IDS` (`src/site.ts`): the build fails if a heading would take one, or has no letters or digits to make an id from.
@@ -173,14 +192,16 @@ Kept as built: 44px hit targets (`--hit`, `.fv-hit44`), the skip link, the `--ri
   - `description` is the excerpt; `content` is the full post as plain HTML that reads without CSS, rendered from `entry.body` with the feed pipeline, never `entry.rendered.html`, which carries the site chrome.
   - Code titles become `<p><code>title</code></p>` before the `pre`; `class`, `id` and `data-*` are dropped; `href` and `src` are absolute.
   - The cover comes first, as `<figure><img alt><figcaption>`, a 1200px JPEG at an absolute URL.
+  - A figure is the same: `<figure><img alt width height><figcaption>`, a JPEG up to 1200px wide (a narrower source keeps its own width), flattened onto white where the source is transparent (a JPEG has none, and would turn it black).
   - The channel has `<language>en</language>`, `lastBuildDate` (the newest `updated ?? date` of any post: an update changes the feed's content, never an item's `pubDate` or guid, so readers don't announce the post again) and `atom:link rel="self"`.
 
 ## §8 Performance
 
 - Static HTML; zero framework JS.
 - **Fonts**: self-hosted with Fontsource, with metric-matched fallback faces (`src/styles/fonts.css`). Lora 500 and 500-italic, Nunito 800 (the header's wordmark) and Google Sans 400, 400-italic, 500, 600 and 700 are in the stylesheet every page loads; a face downloads only when a page draws text in it. The "fv" of the TV mark is no webfont: it is an outline in the drawing (`lettersPath` in `src/lib/mark/tv.ts`), laid out once from Nunito 800, the face the wordmark loads. Lora 400 (Home's and Writing's one line) comes with `IntroTitle`, and JetBrains Mono 400 (code) and Lora 600 (a post's `##` and `###`) with `PostBody`. What a page preloads is the latin woff2 of the faces its first screen draws, and no others: Google Sans 400 (the nav) and Nunito 800 (the wordmark) on every page with the header, Lora 400 on Home and Writing (their intro; neither sets text upright in Lora 500) and Lora 500 on the other pages (the h1); a face preloaded and not drawn is a wasted request and a console warning (`tests/e2e/fonts.spec.ts`).
-- **Images** go through `astro:assets` `<Picture formats={['avif', 'webp']}>`, which keeps a JPEG fallback.
+- **Images** go through `astro:assets`: the cover and the portrait through `<Picture formats={['avif', 'webp']}>`, which keeps a JPEG fallback; a post's figures through Astro's own Markdown image handling, as one `<img>` with a `srcset` of WebP files (docs/decisions.md, "A figure is one WebP `<img>`, not a `<picture>`").
   - **Cover**: widths 640/1080/1600/2400 (`COVER_WIDTHS` in `src/site.ts`, whose 1600 is also the narrowest cover the build accepts), `sizes="(min-width: 1080px) 1000px, 100vw"`, `loading="eager" fetchpriority="high"`. The aspect is 16:9 on phones and 21:9 from 821px.
+  - **Figures** (a post's `:::figure`): one `<img>` in WebP, widths 640/960/1280 (`FIGURE_WIDTHS` in `src/site.ts`, whose 640 is also the narrowest figure the build accepts; a source narrower than 1280px is served at its own width), `sizes="(min-width: 700px) 40rem, 100vw"`, `loading="lazy" decoding="async"`, and the source's `width` and `height` as attributes, so the page keeps the room before the picture arrives and the text below doesn't move. A phone gets the 640 or 960px file, a high-density laptop the 1280px one, never all three. Astro's Markdown image handling makes the files and the markup (`site-chrome.ts` hands it the widths, `sizes` and format).
   - **Portrait** (2004×2505 source): 4:5, widths 400/800, `sizes="(min-width: 1024px) 312px, 200px"`, `loading="eager" fetchpriority="high"` (the largest paint on About).
 
 ## §12 Release checks

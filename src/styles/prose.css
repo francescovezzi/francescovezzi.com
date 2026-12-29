@@ -124,7 +124,9 @@
    * margin (32 to 40px) would win the collapse over the heading's 12 to 16px and put the heading
    * twice as far from its block as from a paragraph.
    */
-  .fv-prose > :is(.fv-h2, .fv-h3) + :is(.fv-code, .fv-note, .fv-pullquote) {
+  .fv-prose
+    > :is(.fv-h2, .fv-h3)
+    + :is(.fv-code, .fv-note, .fv-pullquote, .fv-figure) {
     margin-top: 0;
   }
 
@@ -362,6 +364,38 @@
     margin: 0;
   }
 
+  /*
+   * :::figure, a picture with an optional caption, as wide as the column (its source is at least
+   * that wide, so it is never stretched). The image's width and height attributes give it its
+   * ratio before it loads, so the text below doesn't move when it arrives. It sits on --paper, and
+   * its edge is an inset outline, not a border, which would take two pixels of the ratio.
+   * The caption is the cover's: small, muted, no wider than a line of text.
+   */
+  .fv-figure {
+    margin: var(--s-7) 0;
+  }
+
+  .fv-figure > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: var(--paper-ink);
+    background: var(--paper);
+    border-radius: var(--r-md);
+    outline: 1px solid var(--border);
+    outline-offset: -1px;
+  }
+
+  .fv-figure > figcaption {
+    max-width: var(--measure-text);
+    margin: var(--s-3) 0 0;
+    font-family: var(--font-ui);
+    font-size: var(--t-4);
+    line-height: 1.5;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
   /* Inline code, in running text only: a block's code is styled with its block */
   .fv-prose :not(pre) > code {
     padding: 0.125em 0.375em;
@@ -402,6 +436,7 @@
     .fv-code,
     .fv-note,
     .fv-pullquote,
+    .fv-figure,
     .fv-prose li {
       break-inside: avoid;
     }

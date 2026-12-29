@@ -2,7 +2,12 @@ import { defineHastPlugin, type HastVisitorContext } from "satteri";
 import { codeBlock } from "./code";
 import { markdownError } from "./errors";
 import { h, text, type Element } from "./hast";
-import { PAGE_IDS } from "../../site";
+import {
+  FIGURE_FORMAT,
+  FIGURE_SIZES,
+  FIGURE_WIDTHS,
+  PAGE_IDS,
+} from "../../site";
 import { icon } from "./icons";
 import { hasHost } from "./links";
 
@@ -15,7 +20,7 @@ const SECTION_HEADINGS = ["h2", "h3"];
 /**
  * The site's markup around the post body (docs/spec.md §4): a copy-link button
  * on each section heading, a bar with a Copy button on each code block, the class that draws the
- * author's links, and list semantics that survive `list-style: none`. The data-copy-* attributes
+ * author's links, how a figure's image is delivered, and list semantics that survive `list-style: none`. The data-copy-* attributes
  * are the post script's hooks. Site only: the feed stays plain. It runs after satteriHeadingIdsPlugin(), which gives the
  * headings their ids.
  */
@@ -30,6 +35,8 @@ export const siteChrome = defineHastPlugin({
       filter: ["a"],
       visit: styleAuthorLink,
     },
+    // A figure's image is the only image a post has (the guard refuses the rest)
+    { filter: ["img"], visit: deliverFigureImage },
     {
       // list-style: none makes Safari drop a list's semantics; the role restores them
       filter: ["ul"],
@@ -39,6 +46,20 @@ export const siteChrome = defineHastPlugin({
     },
   ],
 });
+
+/**
+ * How a figure's image reaches the reader (docs/spec.md §8). Astro reads these properties off the
+ * `img` and hands them to its image service, which makes the files and the `srcset`: several
+ * widths of one WebP, the width and height of the source so the page reserves the space, and the
+ * browser's own lazy loading, so a figure far down the page costs nothing until the reader nears it.
+ */
+function deliverFigureImage(img: Element, ctx: HastVisitorContext) {
+  ctx.setProperty(img, "widths", [...FIGURE_WIDTHS]);
+  ctx.setProperty(img, "sizes", FIGURE_SIZES);
+  ctx.setProperty(img, "format", FIGURE_FORMAT);
+  ctx.setProperty(img, "loading", "lazy");
+  ctx.setProperty(img, "decoding", "async");
+}
 
 /**
  * The class that draws an author's link. A link to another site (an address that names a host)

@@ -1,14 +1,24 @@
-import { defineMdastPlugin, type Custom } from "satteri";
+import {
+  defineMdastPlugin,
+  type ContainerDirective,
+  type Custom,
+  type MdastNode,
+} from "satteri";
+import { figureParts } from "./figure";
 import { syntaxGuard } from "./syntax-guard";
 
 /**
- * `:::note` and `:::pullquote`, marked up as docs/spec.md §4 gives, for the site and
- * for the feed. The syntax guard runs first (see `postSyntax`), so each block holds exactly
- * one paragraph.
+ * `:::note`, `:::pullquote` and `:::figure`, marked up as docs/spec.md §4 gives, for the site and
+ * for the feed. The syntax guard runs first (see `postSyntax`), so a note or a pull quote holds
+ * exactly one paragraph, and a figure has its image and its alt text.
  */
 const contentBlocks = defineMdastPlugin({
   name: "fv-content-blocks",
   containerDirective(node, ctx) {
+    if (node.name === "figure") {
+      ctx.replaceNode(node, figure(node));
+      return;
+    }
     const [paragraph] = node.children;
     if (paragraph?.type !== "paragraph") {
       throw new Error("contentBlocks runs after syntaxGuard");
@@ -43,6 +53,31 @@ const contentBlocks = defineMdastPlugin({
  * the blocks can't take. The site and the feed both use them as they are.
  */
 export const postSyntax = [syntaxGuard, contentBlocks];
+
+/**
+ * A figure: its image, then its caption when it has one. The image is a plain Markdown image, so
+ * Astro finds the file and swaps in the processed picture (the site's `img` visitor in
+ * site-chrome.ts says how); the feed swaps in its own.
+ */
+function figure(node: ContainerDirective): Custom {
+  const { src, alt, caption } = figureParts(node);
+  if (alt === undefined) {
+    throw new Error("contentBlocks runs after syntaxGuard");
+  }
+  const image: MdastNode = { type: "image", url: src, alt, title: null };
+  return element("fvFigure", "figure", "fv-figure", [
+    image,
+    ...(caption
+      ? [
+          {
+            type: "fvFigcaption",
+            data: { hName: "figcaption" },
+            children: caption.children,
+          },
+        ]
+      : []),
+  ]);
+}
 
 /** A node that becomes `<tagName class="className">` around its children in the HTML */
 function element(

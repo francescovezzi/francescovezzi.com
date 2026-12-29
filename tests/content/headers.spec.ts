@@ -108,7 +108,7 @@ test("only fingerprinted files are cached, for a year and immutable", () => {
   expect(maxAge(value)).toBeGreaterThanOrEqual(YEAR);
 });
 
-test("only the feed's cover images may be embedded by other origins", () => {
+test("only the feed's cover and figure images may be embedded by other origins", () => {
   const embeddable = rules.filter(
     (rule) => rule.set["cross-origin-resource-policy"] === "cross-origin",
   );

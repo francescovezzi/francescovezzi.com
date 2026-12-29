@@ -3,6 +3,7 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { siteMarkdown } from "./src/lib/markdown/site";
 import { redirectsCheck } from "./src/lib/redirects-integration";
 import { sitemapWithLastmod } from "./src/lib/sitemap";
+import { dropUnusedPictures } from "./src/lib/unused-pictures";
 import { SITE } from "./src/site";
 
 // The golden build reads the frozen fixture posts from SITE_CONTENT_DIR instead of the live ones
@@ -17,6 +18,7 @@ export default defineConfig({
   ...(golden && { cacheDir: "./node_modules/.astro-golden/" }),
   integrations: [
     ...sitemapWithLastmod(),
+    dropUnusedPictures(),
     // The redirects name the live site's pages, which the fixture build doesn't have
     ...(golden ? [] : [redirectsCheck()]),
   ],

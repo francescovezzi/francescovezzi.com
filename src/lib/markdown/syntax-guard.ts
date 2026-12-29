@@ -6,15 +6,16 @@ import {
 import { SITE } from "../../site";
 import { isDesignedCodeMeta } from "./code";
 import { markdownError } from "./errors";
+import { figureProblem } from "./figure";
 import { hasHost } from "./links";
 
 const OWN_HOST = new URL(SITE.url).hostname;
 
 /** The blocks posts use besides plain Markdown (docs/spec.md §4) */
 const BLOCKS = new Set(["note", "pullquote"]);
-const BLOCKS_HINT = "posts use :::note and :::pullquote";
+const BLOCKS_HINT = "posts use :::note, :::pullquote and :::figure";
 const IMAGES =
-  "Images in the post body aren't designed yet; a post can have a cover";
+  'A picture in the text is a :::figure block, not ![](…): :::figure{src="../../assets/posts/<slug>/jump.png" alt="What it shows"}, then its caption and :::';
 const FOOTNOTES = "Footnotes aren't designed yet";
 
 function fail(
@@ -132,6 +133,11 @@ export const syntaxGuard = () => {
     },
     containerDirective(node, ctx) {
       const name = `:::${node.name}`;
+      if (node.name === "figure") {
+        const problem = figureProblem(node, ctx.fileURL);
+        if (problem) fail(ctx, node, problem);
+        return;
+      }
       if (!BLOCKS.has(node.name)) {
         fail(ctx, node, `\`${name}\` isn't designed: ${BLOCKS_HINT}`);
       }

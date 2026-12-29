@@ -23,7 +23,7 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The feed's cover images are JPEGs in /_astro/: a feed reader that loads them into a page on
+# The feed's cover and figure images are JPEGs in /_astro/: a feed reader that loads them into a page on
 # another origin needs them embeddable. Scripts, styles and fonts stay same-origin. "!" detaches
 # the same-origin value set above, so each header still has one value.
 /_astro/*.jpg

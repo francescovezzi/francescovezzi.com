@@ -32,7 +32,7 @@ test("the feed is served as a feed, with the security headers", async ({
   expectSecurityHeaders(res);
 });
 
-// Includes a JPEG, the one kind another origin may embed (the feed's covers): see siteAssets
+// Includes a JPEG, the one kind another origin may embed (the feed's covers and figures): see siteAssets
 test("fingerprinted assets are immutable and carry the security headers", async ({
   request,
 }) => {

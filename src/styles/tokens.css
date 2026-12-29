@@ -14,6 +14,15 @@
     --bg: oklch(98.53% 0.0029 84.56deg);
     --bg-alt: oklch(96.13% 0.007 88.64deg);
     --card: oklch(100% 0 89.88deg);
+
+    /*
+     * A white sheet in every appearance, and on paper: what a figure sits on (prose.css). A plot or a
+     * diagram exported with a transparent background is dark lines meant for white, and the dark page
+     * would swallow them. --paper-ink is the text on that sheet: the alt text a browser draws
+     * there when the image can't load.
+     */
+    --paper: oklch(100% 0 0deg);
+    --paper-ink: oklch(21.89% 0.0065 78.18deg);
     --text: oklch(21.89% 0.0065 78.18deg);
     --prose: oklch(30.77% 0.0105 73.52deg);
 
